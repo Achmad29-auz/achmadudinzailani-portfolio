@@ -86,18 +86,13 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-xs lg:max-w-sm">
             <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand/10 via-transparent to-ember/10" aria-hidden />
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-gray-100 bg-gradient-to-br from-brand to-navy shadow-xl">
-              <div className="grid h-full place-items-center">
-                <div className="text-center">
-                  <span className="text-7xl font-extrabold text-white/95 tracking-tight">
-                    AZ
-                  </span>
-                  <p className="mt-3 text-xs font-medium tracking-widest text-white/60">
-                    ACHMAD UDIN ZAILANI
-                  </p>
-                </div>
-              </div>
-              <div className="absolute bottom-0 inset-x-0 bg-navy/60 backdrop-blur px-5 py-3">
+            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-gray-100 bg-[#F5F7F3] shadow-xl">
+              <img
+                src="/LENSCAPE-01-141259.jpg"
+                alt="Achmad Udin Zailani"
+                className="h-full w-full scale-150 object-cover object-[50%_35%]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/60 to-transparent px-5 pb-5 pt-16">
                 <p className="text-xs font-semibold text-white">
                   Ketua KK Insight · Dosen S1 Teknologi Informasi
                 </p>
