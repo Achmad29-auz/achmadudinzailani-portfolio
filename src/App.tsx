@@ -1,0 +1,35 @@
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import About from '@/components/About';
+import Stats from '@/components/Stats';
+import Research from '@/components/Research';
+import Publications from '@/components/Publications';
+import Teaching from '@/components/Teaching';
+import Impact from '@/components/Impact';
+import WeF from '@/components/WeF';
+import YouTube from '@/components/YouTube';
+import Contact from '@/components/Contact';
+import Footer from '@/components/Footer';
+
+function App() {
+  return (
+    <div className="min-h-screen bg-white text-navy antialiased">
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Stats />
+        <Research />
+        <Publications />
+        <Teaching />
+        <Impact />
+        <WeF />
+        <YouTube />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
