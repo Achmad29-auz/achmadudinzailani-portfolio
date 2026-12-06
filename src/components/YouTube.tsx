@@ -26,7 +26,7 @@ const VIDEOS = [
 
 export default function YouTube() {
   return (
-    <section id="youtube" className="py-20 sm:py-24 bg-gray-50">
+    <section id="youtube" className="py-20 sm:py-24 bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

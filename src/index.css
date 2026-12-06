@@ -8,6 +8,8 @@ html {
 }
 
 body {
+  background: #FFF8F6;
+  color: #2D2020;
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

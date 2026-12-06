@@ -13,7 +13,7 @@ import Footer from '@/components/Footer';
 
 function App() {
   return (
-    <div className="min-h-screen bg-white text-navy antialiased">
+    <div className="min-h-screen bg-surface text-navy antialiased">
       <Navbar />
       <main>
         <Hero />

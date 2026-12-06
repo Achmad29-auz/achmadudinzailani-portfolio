@@ -13,7 +13,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F0F6F5] via-white to-white"
+      className="relative overflow-hidden bg-gradient-to-b from-[#FFF1F2] via-surface to-surface"
     >
       <div
         aria-hidden
@@ -86,11 +86,11 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-xs lg:max-w-sm">
             <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand/10 via-transparent to-ember/10" aria-hidden />
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-gray-100 bg-[#F5F7F3] shadow-xl">
+            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-xl">
               <img
                 src="/LENSCAPE-01-141259.jpg"
                 alt="Achmad Udin Zailani"
-                className="h-full w-full scale-150 object-cover object-[50%_35%]"
+                className="h-full w-full scale-150 object-cover object-[50%_35%] mix-blend-multiply"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/60 to-transparent px-5 pb-5 pt-16">
                 <p className="text-xs font-semibold text-white">

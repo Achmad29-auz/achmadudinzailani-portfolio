@@ -58,7 +58,7 @@ export default function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={open}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-gray-200 text-navy hover:bg-gray-50"
+            className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-gray-200 text-navy hover:bg-surface-strong"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -73,7 +73,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-navy hover:bg-gray-50"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-navy hover:bg-surface-strong"
               >
                 {item.label}
               </a>

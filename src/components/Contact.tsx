@@ -56,7 +56,7 @@ export default function Contact() {
               maupun undangan berbicara. Sampaikan ide Anda—kita diskusikan.
             </p>
 
-            <div className="mt-8 flex items-start gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+            <div className="mt-8 flex items-start gap-3 rounded-2xl border border-gray-200 bg-surface p-5">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-navy-muted">

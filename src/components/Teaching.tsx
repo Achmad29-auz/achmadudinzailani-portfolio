@@ -28,7 +28,7 @@ const PRINCIPLES = [
 
 export default function Teaching() {
   return (
-    <section id="pengajaran" className="py-20 sm:py-24 bg-gray-50">
+    <section id="pengajaran" className="py-20 sm:py-24 bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
           PENGAJARAN & PEMBIMBINGAN
@@ -49,7 +49,7 @@ export default function Teaching() {
               {TOPICS.map((t) => (
                 <li
                   key={t}
-                  className="rounded-xl bg-gray-50 border border-gray-100 px-4 py-3 text-sm font-semibold text-navy"
+                  className="rounded-xl bg-surface-strong border border-brand/10 px-4 py-3 text-sm font-semibold text-navy"
                 >
                   {t}
                 </li>
