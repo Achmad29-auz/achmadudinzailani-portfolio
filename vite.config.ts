@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
+// NOTE: change base to '/' after achmadudinzailani.is-a.dev custom domain is active on GitHub Pages.
 export default defineConfig({
-  base: './',
+  base: '/achmadudinzailani-portfolio/',
   plugins: [react()],
   resolve: {
     alias: {
