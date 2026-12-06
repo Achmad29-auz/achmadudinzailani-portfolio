@@ -1,4 +1,4 @@
-import { Brain, Network, Smile, BookOpen, Database, Users, Building2, Globe } from 'lucide-react';
+import { Brain, Network, BookOpen, Database, Users, Building2, Globe } from 'lucide-react';
 import { LINKS } from '@/data/content';
 
 const FOCUS = [
