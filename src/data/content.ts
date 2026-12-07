@@ -1,4 +1,4 @@
-export const LINKS = {
+﻿export const LINKS = {
   scholar: 'https://scholar.google.com/citations?hl=id&user=Sdp705AAAAAJ',
   sinta: 'https://sinta.kemdiktisaintek.go.id/authors/profile/6177434',
   scopus: 'https://www.scopus.com/authid/detail.uri?authorId=57221293727',
@@ -10,6 +10,7 @@ export const LINKS = {
   doiJqai: 'https://doi.org/10.63913/jqai.v1i3.20',
   driveRef:
     'https://drive.google.com/drive/folders/1c8BVzy1eXJHIMdLTsxhQX0qmKFV9bRCy',
+  youtube: 'https://www.youtube.com/channel/UC9B7bWxjWW12xQ0fCnO9K8A',
   email: 'achmadudinzailani@telkomuniversity.ac.id',
 };
 
@@ -34,3 +35,4 @@ export const NAV_ITEMS = [
   { label: 'YouTube', href: '#youtube' },
   { label: 'Kontak', href: '#kontak' },
 ];
+

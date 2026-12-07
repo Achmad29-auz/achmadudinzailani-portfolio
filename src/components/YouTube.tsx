@@ -1,4 +1,4 @@
-import { Youtube, FileText, PlayCircle } from 'lucide-react';
+﻿import { Youtube, FileText, PlayCircle } from 'lucide-react';
 import { LINKS } from '@/data/content';
 
 const VIDEOS = [
@@ -14,12 +14,12 @@ const VIDEOS = [
   },
   {
     title: 'FR-OBE: Menyiapkan Lulusan Relevan di Era AI',
-    desc: 'Membahas agenda kurikulum dan Employability berbasis skill.',
+    desc: 'Membahas agenda kurikulum dan employability berbasis skill.',
     duration: 'Segera hadir',
   },
   {
     title: 'AI & Kesehatan Mental: Adaptif Budaya, Tetap Etis',
-    desc: 'Psychoeducation adaptif budaya — bukan diagnosis.',
+    desc: 'Psychoeducation adaptif budaya — bersifat edukasi, bukan diagnosis.',
     duration: 'Segera hadir',
   },
 ];
@@ -37,11 +37,13 @@ export default function YouTube() {
               AI yang Berguna — Achmad Udin Zailani
             </h2>
             <p className="mt-3 text-base text-navy-muted">
-              "Riset AI, bahasa manusia. Dari kampus untuk masyarakat."
+              "AI yang Paham Manusia, Bukan Menggantikan." Riset AI, bahasa manusia — dari kampus untuk masyarakat.
             </p>
           </div>
           <a
-            href="#youtube"
+            href={LINKS.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"
           >
             <Youtube className="h-5 w-5" aria-hidden />
