@@ -1,4 +1,4 @@
-import { ArrowDownRight, GraduationCap, Mail } from 'lucide-react';
+﻿import { ArrowDownRight, GraduationCap, Mail } from 'lucide-react';
 import { LINKS } from '@/data/content';
 
 const BADGES = [
@@ -28,7 +28,7 @@ export default function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1.5 text-[11px] font-bold tracking-widest text-brand">
-              HUMAN-CENTERED AI · TELKOM UNIVERSITY JAKARTA
+              HUMAN-CENTERED AI &bull; TELKOM UNIVERSITY JAKARTA
             </p>
 
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]">
@@ -42,7 +42,7 @@ export default function Hero() {
               dosen Telkom University Jakarta dan Ketua KK Insight. Riset saya
               berfokus pada Human-Centered AI, HCI, Machine Learning, dan
               Software Engineering untuk layanan publik, pendidikan, dan
-              kesehatan mental—dengan kolaborasi riset Universiti Malaysia
+              kesehatan mental&mdash;dengan kolaborasi riset Universiti Malaysia
               Sabah.
             </p>
 
@@ -86,16 +86,16 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-xs lg:max-w-sm">
             <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand/10 via-transparent to-ember/10" aria-hidden />
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-xl">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-xl">
               <img
-                src="/LENSCAPE-01-141259.jpg"
-                alt="Achmad Udin Zailani"
-                className="h-full w-full scale-150 object-cover object-[50%_35%] mix-blend-multiply"
+                src={`${import.meta.env.BASE_URL}achmad-udin-zailani.jpg`}
+                alt="Foto Achmad Udin Zailani"
+                className="h-full w-full object-cover object-[50%_18%]"
+                loading="eager"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/60 to-transparent px-5 pb-5 pt-16">
-                <p className="text-xs font-semibold text-white">
-                  Ketua KK Insight · Dosen S1 Teknologi Informasi
-                </p>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-5 pb-5 pt-16">
+                <p className="text-sm font-semibold text-white">Achmad Udin Zailani, S.Kom., M.Kom.</p>
+                <p className="mt-1 text-xs text-white/85">Ketua KK Insight &middot; Dosen S1 Teknologi Informasi</p>
               </div>
             </div>
           </div>
