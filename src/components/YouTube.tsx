@@ -1,4 +1,4 @@
-﻿import { Youtube, FileText, PlayCircle } from 'lucide-react';
+﻿import { Youtube, PlayCircle } from 'lucide-react';
 import { LINKS } from '@/data/content';
 
 const VIDEOS = [
@@ -78,22 +78,6 @@ export default function YouTube() {
               </div>
             </article>
           ))}
-        </div>
-
-        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-ember/25 bg-ember-soft/60 p-5">
-          <FileText className="mt-0.5 h-5 w-5 shrink-0 text-ember" aria-hidden />
-          <p className="text-sm text-navy-muted">
-            <span className="font-semibold text-navy">Referensi materi video: </span>
-            <a
-              href={LINKS.driveRef}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-brand hover:text-ember transition-colors underline underline-offset-2"
-            >
-              folder referensi (Google Drive)
-            </a>
-            {' '}— dikumpulkan sebagai bahan produksi konten.
-          </p>
         </div>
       </div>
     </section>
