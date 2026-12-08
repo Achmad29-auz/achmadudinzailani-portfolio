@@ -1,4 +1,5 @@
 import { ExternalLink, BadgeCheck } from 'lucide-react';
+import { ScholarIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 
 type Publication = {
@@ -115,7 +116,7 @@ export default function Publications() {
             className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/5 px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand/10"
           >
             Lihat semua di Google Scholar
-            <ExternalLink className="h-4 w-4" aria-hidden />
+            <ScholarIcon className="h-4 w-4" aria-hidden />
           </a>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Mail, GraduationCap, Linkedin, BookOpen, Globe, ExternalLink, Send, CheckCircle2 } from 'lucide-react';
+import { Mail, Send, CheckCircle2 } from 'lucide-react';
+import { ScholarIcon, LinkedInIcon, SintaIcon, ScopusIcon, OrcidIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 
 const COLLAB_TYPES = [
@@ -11,11 +12,11 @@ const COLLAB_TYPES = [
 ];
 
 const PROFILES = [
-  { icon: GraduationCap, name: 'Google Scholar', href: LINKS.scholar },
-  { icon: Linkedin, name: 'LinkedIn', href: LINKS.linkedin },
-  { icon: BookOpen, name: 'SINTA', href: LINKS.sinta },
-  { icon: Globe, name: 'Scopus', href: LINKS.scopus },
-  { icon: ExternalLink, name: 'ORCID', href: LINKS.orcid },
+  { icon: ScholarIcon, name: 'Google Scholar', href: LINKS.scholar },
+  { icon: LinkedInIcon, name: 'LinkedIn', href: LINKS.linkedin },
+  { icon: SintaIcon, name: 'SINTA', href: LINKS.sinta },
+  { icon: ScopusIcon, name: 'Scopus', href: LINKS.scopus },
+  { icon: OrcidIcon, name: 'ORCID', href: LINKS.orcid },
 ];
 
 export default function Contact() {

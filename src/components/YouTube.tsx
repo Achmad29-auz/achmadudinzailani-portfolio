@@ -1,4 +1,5 @@
-﻿import { Youtube, PlayCircle } from 'lucide-react';
+﻿import { PlayCircle } from 'lucide-react';
+import { YoutubeIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 
 const VIDEOS = [
@@ -46,7 +47,7 @@ export default function YouTube() {
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"
           >
-            <Youtube className="h-5 w-5" aria-hidden />
+            <YoutubeIcon className="h-5 w-5" aria-hidden />
             Kunjungi YouTube
           </a>
         </div>

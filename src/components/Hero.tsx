@@ -1,4 +1,5 @@
-﻿import { ArrowDownRight, GraduationCap, Mail } from 'lucide-react';
+﻿import { ArrowDownRight, Mail } from 'lucide-react';
+import { ScholarIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 
 const BADGES = [
@@ -69,7 +70,7 @@ export default function Hero() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-white px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand/5"
               >
-                <GraduationCap className="h-4 w-4" aria-hidden />
+                <ScholarIcon className="h-4 w-4" aria-hidden />
                 Google Scholar
               </a>
               <a
