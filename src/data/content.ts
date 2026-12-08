@@ -11,6 +11,7 @@
   driveRef:
     'https://drive.google.com/drive/folders/1c8BVzy1eXJHIMdLTsxhQX0qmKFV9bRCy',
   youtube: 'https://www.youtube.com/channel/UC9B7bWxjWW12xQ0fCnO9K8A',
+  videoRag: 'https://youtu.be/qEa4Pg19rYs',
   email: 'achmadudinzailani@telkomuniversity.ac.id',
 };
 

@@ -1,12 +1,22 @@
-﻿import { PlayCircle } from 'lucide-react';
+﻿import { PlayCircle, ArrowUpRight } from 'lucide-react';
 import { YoutubeIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 
-const VIDEOS = [
+type Video = {
+  title: string;
+  desc: string;
+  duration: string;
+  href?: string;
+  thumb?: string;
+};
+
+const VIDEOS: Video[] = [
   {
-    title: 'RAG untuk Kampus: Chatbot yang Bisa Diaudit',
+    title: 'Chatbot Akademik yang Jawabannya Bisa Diperiksa: Mengenal RAG untuk Kampus',
     desc: 'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan transparan.',
-    duration: 'Segera hadir',
+    duration: '4:07',
+    href: LINKS.videoRag,
+    thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
   },
   {
     title: 'AI untuk UMKM: Mulai dari yang Hemat Komputasi',
@@ -53,32 +63,64 @@ export default function YouTube() {
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {VIDEOS.map((v) => (
-            <article
-              key={v.title}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="relative aspect-video bg-gradient-to-br from-navy via-navy-light to-brand">
-                <div className="grid h-full place-items-center">
-                  <PlayCircle
-                    className="h-12 w-12 text-white/80 transition group-hover:scale-110"
-                    aria-hidden
-                  />
+          {VIDEOS.map((v) => {
+            const cardCls =
+              'group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg';
+            const body = (
+              <>
+                <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-navy via-navy-light to-brand">
+                  {v.thumb && (
+                    <img
+                      src={v.thumb}
+                      alt={v.title}
+                      width={1280}
+                      height={720}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="relative grid h-full place-items-center">
+                    <PlayCircle
+                      className="h-12 w-12 text-white/90 drop-shadow-lg transition group-hover:scale-110"
+                      aria-hidden
+                    />
+                  </div>
+                  <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    {v.duration}
+                  </span>
                 </div>
-                <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                  {v.duration}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-sm font-bold leading-snug text-navy">
-                  {v.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-navy-muted">
-                  {v.desc}
-                </p>
-              </div>
-            </article>
-          ))}
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-sm font-bold leading-snug text-navy">
+                    {v.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-navy-muted">
+                    {v.desc}
+                  </p>
+                  {v.href && (
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-xs font-semibold text-brand">
+                      Tonton di YouTube
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  )}
+                </div>
+              </>
+            );
+            return v.href ? (
+              <a
+                key={v.title}
+                href={v.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${cardCls} hover:border-brand/40`}
+              >
+                {body}
+              </a>
+            ) : (
+              <article key={v.title} className={cardCls}>
+                {body}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
