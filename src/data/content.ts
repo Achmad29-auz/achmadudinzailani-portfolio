@@ -33,6 +33,7 @@ export const NAV_ITEMS = [
   { label: 'Pengajaran', href: '#pengajaran' },
   { label: 'Dampak', href: '#dampak' },
   { label: 'WEF 2027 & FR-OBE', href: '#wef' },
+  { label: 'Agent AI', href: '#agen' },
   { label: 'YouTube', href: '#youtube' },
   { label: 'Kontak', href: '#kontak' },
 ];

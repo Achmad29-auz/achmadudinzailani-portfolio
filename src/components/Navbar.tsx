@@ -14,7 +14,7 @@ export default function Navbar() {
   }, []);
 
   const linkCls =
-    'text-sm font-medium text-navy-muted hover:text-brand transition-colors';
+    'text-sm font-medium text-navy-muted hover:text-brand transition-colors whitespace-nowrap';
 
   return (
     <header
@@ -38,7 +38,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-5">
+          <nav className="hidden min-[1184px]:flex items-center gap-4">
             {NAV_ITEMS.map((item) => (
               <a key={item.href} href={item.href} className={linkCls}>
                 {item.label}
@@ -58,7 +58,7 @@ export default function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={open}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-gray-200 text-navy hover:bg-surface-strong"
+            className="max-[1183px]:grid min-[1184px]:hidden h-10 w-10 place-items-center rounded-lg border border-gray-200 text-navy hover:bg-surface-strong"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -66,7 +66,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-gray-100 bg-white">
+        <div className="max-[1183px]:block min-[1184px]:hidden border-t border-gray-100 bg-white">
           <nav className="mx-auto max-w-6xl px-4 py-4 flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <a
