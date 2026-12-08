@@ -44,6 +44,13 @@ const GROUPS: Group[] = [
         source: 'SINTA — Researches',
       },
       {
+        title: 'International Partnership Research Grant (IPRG) 2026 — Kolaborator Antarbangsa',
+        meta: '2026 · Universiti Malaysia Terengganu (UMT) × Telkom University · DP-UMT · RM40.000 (gabungan)',
+        note: '“The Development of Smart Weather Station for Real-Time Renewable Energy Resource Assessment with AI-Enhanced Cloud-Based Data Analytics Dashboard.” Kolaborator internasional (Tel-U) bersama PI Prof. Madya Gs. Ts. Dr. Aliashim bin Albani (UMT).',
+        href: 'https://ailo.telkomuniversity.ac.id/news/dosentelkom-universityachmad-udin-zailani-jadi-kolaborator-internasional-riset-bersama-universiti-malaysiaterengganu-lolos-hibah-iprg-2026',
+        source: 'Berita AILO Tel-U',
+      },
+      {
         title: 'Penelitian Dosen Pemula (Chatbot Akademik RAG) — Personil Peneliti',
         meta: '2025 · Internal Telkom University · Rp 12.000.000 · Approved',
         note: '“Pengembangan Chatbot Akademik Berbasis Retrieval-Augmented Generation (RAG) dengan Sumber Pengetahuan dari Dokumen PDF Akademik Internal Kampus Telkom University.”',
