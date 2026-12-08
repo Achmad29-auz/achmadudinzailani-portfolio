@@ -1,4 +1,4 @@
-import { Brain, Network, BookOpen, Database, Users, Building2, Globe } from 'lucide-react';
+import { Brain, Network, BookOpen, Database, Users, Building2, Globe, type LucideIcon } from 'lucide-react';
 import { LINKS } from '@/data/content';
 
 const FOCUS = [
@@ -8,12 +8,21 @@ const FOCUS = [
   { icon: Users, label: 'Human-Computer Interaction' },
 ];
 
-const AFFILIATIONS = [
+type Affiliation = {
+  icon: LucideIcon;
+  logo?: string;
+  name: string;
+  desc: string;
+  href: string | null;
+};
+
+const AFFILIATIONS: Affiliation[] = [
   {
     icon: Building2,
+    logo: 'logo-telkom-university-jakarta-icon.png',
     name: 'Telkom University Jakarta',
     desc: 'Dosen S1 Teknologi Informasi',
-    href: null,
+    href: 'https://jakarta.telkomuniversity.ac.id/',
   },
   {
     icon: Users,
@@ -91,7 +100,7 @@ export default function About() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {AFFILIATIONS.map(({ icon: Icon, name, desc, href }) => {
+            {AFFILIATIONS.map(({ icon: Icon, logo, name, desc, href }) => {
               const Card = href ? 'a' : 'div';
               return (
                 <Card
@@ -102,9 +111,20 @@ export default function About() {
                   className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-brand/30 hover:shadow-md"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
+                    {logo ? (
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10">
+                        <img
+                          src={`${import.meta.env.BASE_URL}${logo}`}
+                          alt={`Logo ${name}`}
+                          className="h-7 w-auto object-contain"
+                          loading="lazy"
+                        />
+                      </span>
+                    ) : (
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                        <Icon className="h-5 w-5" aria-hidden />
+                      </span>
+                    )}
                     <div>
                       <p className="text-sm font-bold text-navy group-hover:text-brand transition-colors">
                         {name}

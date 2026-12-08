@@ -19,6 +19,21 @@ export default function Footer() {
               University Jakarta · Anggota/Tim AILO, Center of Excellence ·
               Kolaborasi riset Universiti Malaysia Sabah.
             </p>
+            <a
+              href="https://jakarta.telkomuniversity.ac.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-block opacity-90 transition-opacity hover:opacity-100"
+            >
+              <img
+                src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta-white.png`}
+                alt="Telkom University Kampus Jakarta"
+                className="h-9 w-auto"
+                width={1200}
+                height={493}
+                loading="lazy"
+              />
+            </a>
           </div>
 
           <div className="flex flex-col gap-2 text-xs">

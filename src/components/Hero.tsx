@@ -27,7 +27,16 @@ export default function Hero() {
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
         <div className="grid items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1.5 text-[11px] font-bold tracking-widest text-brand">
+            <img
+              src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta.png`}
+              alt="Logo Telkom University Kampus Jakarta"
+              className="h-12 w-auto sm:h-14"
+              width={1200}
+              height={493}
+              loading="eager"
+            />
+
+            <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1.5 text-[11px] font-bold tracking-widest text-brand">
               HUMAN-CENTERED AI &bull; TELKOM UNIVERSITY JAKARTA
             </p>
 
