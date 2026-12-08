@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Build & Deploy (Approval Gate)
 
 on:
   push:
@@ -28,8 +28,34 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  notify-wa:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kirim notifikasi WhatsApp (Fonnte)
+        env:
+          FONNTE_TOKEN: ${{ secrets.FONNTE_TOKEN }}
+          WA_TARGET: ${{ secrets.WA_TARGET }}
+        run: |
+          TARGET="${WA_TARGET:-6281293047571}"
+          MSG="*Approval Publish Web*%0A%0ARepo: ${{ github.repository }}%0ACommit: ${{ github.sha }}%0AOleh: ${{ github.actor }}%0APesan: ${{ github.event.head_commit.message }}%0A%0ABuild sukses. Data BELUM dipublikasikan.%0ASetujui publish: https://github.com/${{ github.repository }}/actions/workflows/deploy.yml%0A%0ABalas/klik approve dengan jalankan workflow *Deploy* (workflow_dispatch)."
+          if [ -n "$FONNTE_TOKEN" ]; then
+            curl -s -X POST https://api.fonnte.com/send \
+              -H "Authorization: $FONNTE_TOKEN" \
+              -d "target=$TARGET" \
+              -d "message=$MSG" \
+              -d "countryCode=62"
+            echo "Notifikasi WA dikirim ke $TARGET"
+          else
+            echo "FONNTE_TOKEN belum diset (GitHub Secret). Notifikasi WA dilewati."
+            echo "Set secret FONNTE_TOKEN dan (opsional) WA_TARGET untuk mengaktifkan."
+          fi
+
   deploy:
     needs: build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
