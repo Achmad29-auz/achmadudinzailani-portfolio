@@ -6,6 +6,7 @@ import Research from '@/components/Research';
 import Publications from '@/components/Publications';
 import Teaching from '@/components/Teaching';
 import Impact from '@/components/Impact';
+import Recognition from '@/components/Recognition';
 import WeF from '@/components/WeF';
 import AgentTeam from '@/components/AgentTeam';
 import YouTube from '@/components/YouTube';
@@ -24,6 +25,7 @@ function App() {
         <Publications />
         <Teaching />
         <Impact />
+        <Recognition />
         <WeF />
         <AgentTeam />
         <YouTube />
