@@ -44,13 +44,6 @@ const GROUPS: Group[] = [
         source: 'SINTA — Researches',
       },
       {
-        title: 'Penelitian Kerja Sama Luar Negeri Periode 2 2026 — Personil Peneliti',
-        meta: '2026 · Internal & Eksternal · Rp 85.000.000 · Approved',
-        note: '“Pengembangan Stasiun Cuaca Cerdas untuk Penilaian Potensi Energi Terbarukan Real-Time Berbasis AI dan IoT” (skema kerja sama luar negeri).',
-        href: LINKS.sintaResearch,
-        source: 'SINTA — Researches',
-      },
-      {
         title: 'Penelitian Dosen Pemula (Chatbot Akademik RAG) — Personil Peneliti',
         meta: '2025 · Internal Telkom University · Rp 12.000.000 · Approved',
         note: '“Pengembangan Chatbot Akademik Berbasis Retrieval-Augmented Generation (RAG) dengan Sumber Pengetahuan dari Dokumen PDF Akademik Internal Kampus Telkom University.”',
