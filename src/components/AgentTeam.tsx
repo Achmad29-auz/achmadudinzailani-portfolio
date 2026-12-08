@@ -8,6 +8,7 @@ import {
   UserCheck,
   ChevronRight,
   Activity,
+  MessageCircle,
 } from 'lucide-react';
 
 type Agent = {
@@ -68,7 +69,8 @@ const FEED = [
   'video-agent · narasi cocok dengan 7 peta adegan, 0 tumpang tindih',
   'build-agent · typecheck · lint · build = 0 error',
   'review-agent · 2 DOI resolve · tautan profil valid',
-  'human · arah & persetujuan akhir: Achmad Udin Zailani ✓',
+  'notify-agent · notifikasi WhatsApp dikirim ke Achmad Udin Zailani (menunggu persetujuan)',
+  'human · persetujuan diterima — konten aman dipublikasikan ✓',
 ];
 
 const VISIBLE_LINES = 4;
@@ -147,28 +149,47 @@ export default function AgentTeam() {
         </div>
 
         {/* Human-in-the-loop */}
-        <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 p-5 sm:flex-row sm:items-center">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white shadow-sm">
-            <UserCheck className="h-6 w-6" aria-hidden />
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-bold text-navy">
-              Human-in-the-loop — tinjauan manusia di setiap putaran
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-navy-muted">
-              <strong className="text-navy">Achmad Udin Zailani</strong>{' '}
-              memberi arah, kritik, dan persetujuan akhir sebelum konten
-              dipublikasikan. Agent mempercepat kerja — keputusan tetap di
-              tangan manusia.
-            </p>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+        <div className="mt-6 flex flex-col gap-4 rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 p-5">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white shadow-sm">
+              <UserCheck className="h-6 w-6" aria-hidden />
             </span>
-            Status: aktif
-          </span>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-navy">
+                Human-in-the-loop — persetujuan wajib sebelum publikasi
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-navy-muted">
+                <strong className="text-navy">Achmad Udin Zailani</strong> memberi
+                arah, kritik, dan persetujuan akhir. Agent mempercepat kerja — tidak
+                ada data yang dipublikasikan ke web tanpa persetujuan manusia.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+              Status: aktif
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-brand/15 pt-4 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-navy shadow-sm">
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+              Notifikasi WhatsApp
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 text-brand/60" aria-hidden />
+            <span className="rounded-full bg-white px-3 py-1.5 font-semibold text-navy shadow-sm">
+              Review Achmad Udin Zailani
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 text-brand/60" aria-hidden />
+            <span className="rounded-full bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 shadow-sm">
+              Disetujui → publish ke web
+            </span>
+            <span className="ml-auto text-[11px] text-navy-muted">
+              Gate aktif: data tidak tayang sebelum persetujuan.
+            </span>
+          </div>
         </div>
 
         {/* Log aktivitas langsung */}
