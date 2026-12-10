@@ -566,8 +566,8 @@ export default function Pembimbingan() {
                               d.score >= 70
                                 ? '#15803D'
                                 : d.score >= 50
-                                  ? '#B45F3C'
-                                  : '#C8102E',
+                                  ? '#9C4A2E'
+                                  : '#B6252A',
                           }}
                         />
                       </div>

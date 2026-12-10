@@ -33,7 +33,7 @@ export const AREAS: ExpertiseArea[] = [
     title: 'Human-Centered AI untuk Layanan Publik & Kampus',
     short: 'Human-Centered AI',
     desc: 'Chatbot RAG yang transparan dan bisa diaudit, sehingga jawaban layanan kampus selalu dapat dilacak ke sumber yang jelas.',
-    color: '#C8102E',
+    color: '#B6252A',
     keywords: [
       { t: 'rag', w: 3 },
       { t: 'retrieval augmented generation', w: 3 },
@@ -88,7 +88,7 @@ export const AREAS: ExpertiseArea[] = [
     title: 'AI untuk Kesejahteraan & Kesehatan Mental',
     short: 'Kesejahteraan & Kesehatan Mental',
     desc: 'Sistem pendukung kesejahteraan yang adaptif terhadap budaya, dengan perhatian penuh pada etika, privasi, dan batas psychoeducation–diagnosis.',
-    color: '#B45F3C',
+    color: '#9C4A2E',
     keywords: [
       { t: 'kesehatan mental', w: 3 },
       { t: 'kesejahteraan', w: 3 },

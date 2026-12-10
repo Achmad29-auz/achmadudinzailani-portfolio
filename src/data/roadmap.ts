@@ -24,8 +24,8 @@ export interface RoadmapPillar {
 }
 
 export const ROADMAP_PILLARS: RoadmapPillar[] = [
-  { id: 'riset', label: 'Riset & Publikasi', color: '#C8102E' },
-  { id: 'produk', label: 'Produk & Hilirisasi', color: '#B45F3C' },
+  { id: 'riset', label: 'Riset & Publikasi', color: '#B6252A' },
+  { id: 'produk', label: 'Produk & Hilirisasi', color: '#9C4A2E' },
   { id: 'didik', label: 'Pendidikan & Pembimbingan', color: '#0F766E' },
   { id: 'kolab', label: 'Kolaborasi & Reputasi', color: '#33526B' },
   { id: 'platform', label: 'Agent AI & Web Personal', color: '#6D28D9' },
@@ -69,7 +69,7 @@ export const ROADMAP: RoadmapYear[] = [
     short: 'Fondasi',
     tagline:
       'Tiga arah riset dibuktikan lewat publikasi, hibah, dan platform yang sudah hidup. Selaras fase TUJ 2026: Foundation & Acceleration.',
-    color: '#C8102E',
+    color: '#B6252A',
     milestones: [
       {
         pillar: 'riset',
@@ -180,7 +180,7 @@ export const ROADMAP: RoadmapYear[] = [
     short: 'Skala',
     tagline:
       'Pilot yang terbukti dinaikkan skala: layanan kampus, UMKM, dan sekolah — menuju fase TUJ 2028: National Excellent Achievement.',
-    color: '#B45F3C',
+    color: '#9C4A2E',
     milestones: [
       {
         pillar: 'riset',
@@ -407,7 +407,7 @@ export const ALIGNMENT_LAYERS: AlignmentLayer[] = [
     desc: 'Visi 2028: National Excellence Entrepreneurial University berbasis SAFE AI yang berkontribusi pada SDG. Milestone: 2026 innovation excellence → 2027 partnership excellence → 2028 national excellence.',
     sourceLabel: 'Visi, Misi & Tujuan Telkom University',
     sourceUrl: 'https://telkomuniversity.ac.id/en/vision-mission-and-goal/',
-    color: '#C8102E',
+    color: '#B6252A',
   },
   {
     level: 'Kampus Jakarta',
@@ -416,7 +416,7 @@ export const ALIGNMENT_LAYERS: AlignmentLayer[] = [
     sourceLabel: 'Visi & Misi Telkom University Jakarta',
     sourceUrl:
       'https://jakarta.telkomuniversity.ac.id/visi-misi-dan-tujuan-telkom-university-jakarta/',
-    color: '#B45F3C',
+    color: '#9C4A2E',
   },
   {
     level: 'KK Insight',

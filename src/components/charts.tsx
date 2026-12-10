@@ -1,7 +1,7 @@
 /**
  * Visualisasi dashboard — SVG murni, tanpa pustaka grafik tambahan.
  * Alasan: situs statis harus ringan, dan bentuk visual perlu menyatu dengan
- * token warna brand (#C8102E) / ember (#B45F3C) yang sudah dipakai situs ini.
+ * token warna brand (#B6252A) / ember (#9C4A2E) yang sudah dipakai situs ini.
  */
 
 import { useLang } from '@/i18n/LanguageContext';
@@ -25,7 +25,7 @@ export function Gauge({
   const x = cx + r * Math.cos(angle);
   const y = cy - r * Math.sin(angle);
   const color =
-    clamped >= 75 ? '#15803D' : clamped >= 55 ? '#B45F3C' : '#C8102E';
+    clamped >= 75 ? '#15803D' : clamped >= 55 ? '#9C4A2E' : '#B6252A';
 
   return (
     <div className="flex flex-col items-center">
@@ -115,10 +115,10 @@ export function Radar({
         const [x, y] = pt(i, 1);
         return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#FBEDEA" strokeWidth="1" />;
       })}
-      <polygon points={dataPoly} fill="rgba(200,16,46,0.18)" stroke="#C8102E" strokeWidth="2.5" strokeLinejoin="round" />
+      <polygon points={dataPoly} fill="rgba(182,37,42,0.18)" stroke="#B6252A" strokeWidth="2.5" strokeLinejoin="round" />
       {axes.map((a, i) => {
         const [x, y] = pt(i, Math.max(0.06, a.value / 100));
-        return <circle key={i} cx={x} cy={y} r="4" fill="#C8102E" stroke="#fff" strokeWidth="1.5" />;
+        return <circle key={i} cx={x} cy={y} r="4" fill="#B6252A" stroke="#fff" strokeWidth="1.5" />;
       })}
       {axes.map((a, i) => {
         const [x, y] = pt(i, 1.3);
@@ -154,7 +154,7 @@ export function Radar({
 export function BarRow({
   label,
   value,
-  color = '#C8102E',
+  color = '#B6252A',
   hint,
 }: {
   label: string;
@@ -185,7 +185,7 @@ export function BarRow({
 export function Donut({
   value,
   label,
-  color = '#C8102E',
+  color = '#B6252A',
 }: {
   value: number;
   label: string;

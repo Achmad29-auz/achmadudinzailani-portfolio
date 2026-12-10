@@ -81,7 +81,7 @@ export default function Navbar() {
             <LanguageSelect compact className="ml-1 shrink-0" />
             <a
               href="#kontak"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-ember px-2.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-ember-light whitespace-nowrap"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-ember px-2.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-800 whitespace-nowrap"
             >
               <Handshake className="h-4 w-4" aria-hidden />
               {t.nav.cta}

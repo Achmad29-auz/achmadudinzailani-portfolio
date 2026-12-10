@@ -8,8 +8,41 @@ html {
 }
 
 body {
-  background: #FFF8F6;
-  color: #2D2020;
+  background: #FFF9F4;
+  color: #2E0D15;
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tipografi editorial akademik: serif untuk tajuk utama */
+h1,
+h2 {
+  font-family: 'Source Serif 4', Georgia, serif;
+  letter-spacing: -0.012em;
+}
+
+h1 {
+  font-weight: 600;
+}
+
+h2 {
+  font-weight: 600;
+}
+
+::selection {
+  background: #B6252A;
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(182, 37, 42, 0.45);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

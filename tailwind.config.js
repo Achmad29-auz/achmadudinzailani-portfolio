@@ -4,37 +4,45 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Maroon resmi Telkom University (#B6252A / #ED1E28)
         brand: {
-          DEFAULT: '#C8102E',
-          50: '#FFF1F2',
-          100: '#FFE2E5',
-          200: '#FFC9D0',
-          300: '#FF9DA9',
-          400: '#F56E7D',
-          500: '#E53D52',
-          600: '#C8102E',
-          700: '#A90F2A',
-          800: '#8D1228',
-          900: '#751326',
-          950: '#470812',
+          DEFAULT: '#B6252A',
+          50: '#FBF2F2',
+          100: '#F7E3E3',
+          200: '#EFC6C6',
+          300: '#E29A9E',
+          400: '#D35B63',
+          500: '#C7333B',
+          600: '#B6252A',
+          700: '#9A1E24',
+          800: '#7C181E',
+          900: '#5F1218',
+          950: '#380A0E',
         },
+        // Tinta maroon gelap: teks utama & latar section gelap (pengganti navy cokelat lama)
         navy: {
-          DEFAULT: '#2D2020',
-          light: '#4A3130',
-          muted: '#735C59',
+          DEFAULT: '#2E0D15',
+          light: '#571D2B',
+          muted: '#6E5753',
         },
+        // Tembaga untuk aksen kecil — digelapkan agar teks putih/ di atasnya lulus AA
         ember: {
-          DEFAULT: '#B45F3C',
-          light: '#D4845F',
-          soft: '#F7E4DA',
+          DEFAULT: '#9C4A2E',
+          light: '#DCA87C',
+          soft: '#F7E7DC',
+        },
+        gold: {
+          DEFAULT: '#B9973B',
+          soft: '#F3EAD3',
         },
         surface: {
-          DEFAULT: '#FFF8F6',
-          strong: '#FBEDEA',
+          DEFAULT: '#FFF9F4',
+          strong: '#F9ECE5',
         },
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Source Serif 4"', 'Georgia', 'serif'],
       },
     },
   },

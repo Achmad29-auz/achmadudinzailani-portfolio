@@ -35,9 +35,13 @@ export default function Hero() {
               {t.hero.eyebrow}
             </p>
 
-            <h1 className="mt-6 text-4xl font-extrabold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]">
+            <div className="mt-6 h-[3px] w-20 rounded-full bg-gradient-to-r from-gold to-brand" aria-hidden />
+
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]">
               {t.hero.titlePre}{' '}
-              <span className="text-brand">{t.hero.titleHighlight}</span>{' '}
+              <span className="italic bg-gradient-to-r from-brand-800 via-brand to-[#ED1E28] bg-clip-text text-transparent">
+                {t.hero.titleHighlight}
+              </span>{' '}
               {t.hero.titlePost}
             </h1>
 
@@ -87,7 +91,7 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-xs lg:max-w-sm">
             <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand/10 via-transparent to-ember/10" aria-hidden />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-xl">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-[0_30px_60px_-24px_rgba(182,37,42,0.35)] ring-1 ring-brand/15">
               <img
                 src={`${import.meta.env.BASE_URL}achmad-udin-zailani.jpg`}
                 alt="Foto Achmad Udin Zailani"

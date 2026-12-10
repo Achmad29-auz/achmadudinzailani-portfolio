@@ -93,12 +93,12 @@ function TimelineSvg({
       role="img"
       aria-label={ariaLabel}
     >
-      <polygon points="84,58 74,74 94,74" fill="#C8102E" />
+      <polygon points="84,58 74,74 94,74" fill="#B6252A" />
       <text
         x={84}
         y={48}
         textAnchor="middle"
-        style={{ fontSize: 12, fontWeight: 800, fill: '#C8102E' }}
+        style={{ fontSize: 12, fontWeight: 800, fill: '#B6252A' }}
       >
         {nowLabel}
       </text>
