@@ -227,6 +227,7 @@ const id = {
     visit: 'Kunjungi YouTube',
     comingSoon: 'Segera hadir',
     watch: 'Tonton di YouTube',
+    watchHere: 'Putar di sini',
     descs: [
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan transparan.',
       'Cara UMKM memanfaatkan AI tanpa biaya infrastruktur yang besar.',
@@ -607,6 +608,7 @@ const en: Dict = {
     visit: 'Visit YouTube',
     comingSoon: 'Coming soon',
     watch: 'Watch on YouTube',
+    watchHere: 'Play here',
     descs: [
       'How an academic chatbot answers with clear, transparent sources.',
       'How MSMEs can use AI without heavy infrastructure cost.',
@@ -985,6 +987,7 @@ const ms: Dict = {
     visit: 'Lawati YouTube',
     comingSoon: 'Akan datang',
     watch: 'Tonton di YouTube',
+    watchHere: 'Main di sini',
     descs: [
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan telus.',
       'Cara PMKS memanfaatkan AI tanpa kos infrastruktur yang besar.',

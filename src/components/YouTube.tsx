@@ -6,6 +6,7 @@ import { useLang } from '@/i18n/LanguageContext';
 type VideoMeta = {
   duration: string;
   href?: string;
+  src?: string;
   thumb?: string;
 };
 
@@ -15,7 +16,11 @@ const VIDEO_META: VideoMeta[] = [
     href: LINKS.videoRag,
     thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
   },
-  { duration: '' },
+  {
+    duration: '0:57',
+    src: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat.mp4`,
+    thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`,
+  },
   { duration: '' },
   { duration: '' },
 ];
@@ -61,22 +66,47 @@ export default function YouTube() {
             const body = (
               <>
                 <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-navy via-navy-light to-brand">
-                  {v.thumb && (
-                    <img
-                      src={v.thumb}
-                      alt={v.title}
-                      width={1280}
-                      height={720}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
+                  {v.src ? (
+                    <video
+                      controls
+                      playsInline
+                      preload="metadata"
+                      poster={v.thumb}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    >
+                      <source src={v.src} type="video/mp4" />
+                      {v.title}
+                    </video>
+                  ) : (
+                    <>
+                      {v.thumb && (
+                        <img
+                          src={v.thumb}
+                          alt={v.title}
+                          width={1280}
+                          height={720}
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      )}
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 -translate-x-[120%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[120%]"
+                      />
+                      <div className="relative grid h-full place-items-center">
+                        <span className="relative flex h-12 w-12 items-center justify-center">
+                          <span
+                            aria-hidden
+                            className="absolute inline-flex h-full w-full rounded-full bg-white/25 motion-safe:animate-ping"
+                          />
+                          <PlayCircle
+                            className="relative h-12 w-12 text-white/90 drop-shadow-lg transition group-hover:scale-110"
+                            aria-hidden
+                          />
+                        </span>
+                      </div>
+                    </>
                   )}
-                  <div className="relative grid h-full place-items-center">
-                    <PlayCircle
-                      className="h-12 w-12 text-white/90 drop-shadow-lg transition group-hover:scale-110"
-                      aria-hidden
-                    />
-                  </div>
                   <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
                     {v.duration}
                   </span>
@@ -88,9 +118,9 @@ export default function YouTube() {
                   <p className="mt-2 text-xs leading-relaxed text-navy-muted">
                     {v.desc}
                   </p>
-                  {v.href && (
+                  {(v.href || v.src) && (
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-xs font-semibold text-brand">
-                      {t.youtube.watch}
+                      {v.src ? t.youtube.watchHere : t.youtube.watch}
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                     </span>
                   )}
