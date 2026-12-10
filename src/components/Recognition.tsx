@@ -1,5 +1,6 @@
 import { Award, Handshake, FlaskConical, HeartHandshake, Presentation, ExternalLink } from 'lucide-react';
 import { LINKS } from '@/data/content';
+import { useLang } from '@/i18n/LanguageContext';
 
 type Item = {
   title: string;
@@ -132,43 +133,45 @@ const GROUPS: Group[] = [
 ];
 
 export default function Recognition() {
+  const { t } = useLang();
   return (
     <section id="pengakuan" className="py-20 sm:py-24 bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
-          PENGAKUAN, HIBAH & KERJA SAMA
+          {t.recognition.eyebrow}
         </p>
         <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Penghargaan, pendanaan, dan jejaring yang mendukung dampak
+          {t.recognition.title}
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy-muted sm:text-base">
-          Rekam jejak terverifikasi dari sumber publik: penghargaan inovasi, hibah
-          penelitian/abdimas, kerja sama luar negeri, dan presentasi ilmiah.
+          {t.recognition.intro}
         </p>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {GROUPS.map(({ icon: Icon, label, accent, items }) => (
+          {GROUPS.map(({ icon: Icon, accent, items }, gi) => (
             <article
-              key={label}
+              key={gi}
               className={`flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm ${
-                label === 'Presentasi & Karya Ilmiah' ? 'lg:col-span-2' : ''
+                gi === 4 ? 'lg:col-span-2' : ''
               }`}
             >
               <div className="flex items-center gap-3">
                 <span className={`grid h-10 w-10 place-items-center rounded-xl border ${accent}`}>
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
-                <h3 className="text-base font-bold text-navy">{label}</h3>
+                <h3 className="text-base font-bold text-navy">{t.recognition.groupLabels[gi]}</h3>
               </div>
 
-              <ul className={`mt-5 gap-4 ${label === 'Presentasi & Karya Ilmiah' ? 'grid sm:grid-cols-2 lg:grid-cols-3' : 'space-y-4'}`}>
-                {items.map((it) => (
+              <ul className={`mt-5 gap-4 ${gi === 4 ? 'grid sm:grid-cols-2 lg:grid-cols-3' : 'space-y-4'}`}>
+                {items.map((it, ii) => (
                   <li key={it.title} className="border-l-2 border-gray-100 pl-4">
                     <p className="text-sm font-semibold leading-snug text-navy">
                       {it.title}
                     </p>
                     <p className="mt-1 text-xs font-medium text-navy-muted">{it.meta}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-navy-muted/90">{it.note}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-navy-muted/90">
+                      {t.recognition.notes[gi]?.[ii] ?? it.note}
+                    </p>
                     <a
                       href={it.href}
                       target="_blank"
@@ -186,7 +189,7 @@ export default function Recognition() {
         </div>
 
         <p className="mt-6 text-[11px] leading-relaxed text-navy-muted">
-          Sumber: SINTA (Kemdiktisaintek), AILO Center of Excellence Telkom University, KK Insight Tel-U Jakarta, dan jurnal terindeks. Tautan mengarah ke halaman sumber resmi.
+          {t.recognition.sourceNote}
         </p>
       </div>
     </section>

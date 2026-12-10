@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { Mail, Send, CheckCircle2 } from 'lucide-react';
 import { ScholarIcon, LinkedInIcon, SintaIcon, ScopusIcon, OrcidIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
-
-const COLLAB_TYPES = [
-  'Kolaborasi riset',
-  'Publikasi bersama',
-  'Hilirisasi / proyek UMKM',
-  'Undangan bicara / seminar',
-  'Lainnya',
-];
+import { useLang } from '@/i18n/LanguageContext';
 
 const PROFILES = [
   { icon: ScholarIcon, name: 'Google Scholar', href: LINKS.scholar },
@@ -20,19 +13,22 @@ const PROFILES = [
 ];
 
 export default function Contact() {
+  const { t } = useLang();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [type, setType] = useState(COLLAB_TYPES[0]);
+  const [typeIdx, setTypeIdx] = useState(0);
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+
+  const type = t.contact.types[typeIdx] ?? t.contact.types[0];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent(
-      `[Kolaborasi] ${type} — ${name || 'Tanpa nama'}`
+      `${t.contact.subjectPrefix} ${type} — ${name || t.contact.noName}`,
     );
     const body = encodeURIComponent(
-      `Nama: ${name}\nEmail: ${email}\nJenis kolaborasi: ${type}\n\nPesan:\n${message}`
+      `${t.contact.bodyName}: ${name}\nEmail: ${email}\n${t.contact.bodyType}: ${type}\n\n${t.contact.bodyMessage}:\n${message}`,
     );
     window.location.href = `mailto:${LINKS.email}?subject=${subject}&body=${body}`;
     setSent(true);
@@ -47,21 +43,20 @@ export default function Contact() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="text-xs font-bold tracking-widest text-ember">
-              KONTAK & KOLABORASI
+              {t.contact.eyebrow}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              Ajak kolaborasi
+              {t.contact.title}
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-navy-muted">
-              Terbuka untuk kolaborasi riset, publikasi bersama, hilirisasi,
-              maupun undangan berbicara. Sampaikan ide Anda—kita diskusikan.
+              {t.contact.intro}
             </p>
 
             <div className="mt-8 flex items-start gap-3 rounded-2xl border border-gray-200 bg-surface p-5">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-navy-muted">
-                  Email kampus
+                  {t.contact.emailLabel}
                 </p>
                 <a
                   href={`mailto:${LINKS.email}`}
@@ -74,7 +69,7 @@ export default function Contact() {
 
             <div className="mt-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-navy-muted">
-                Profil akademik
+                {t.contact.profilesLabel}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {PROFILES.map(({ icon: Icon, name: n, href }) => (
@@ -103,7 +98,7 @@ export default function Contact() {
                   htmlFor="nama"
                   className="block text-xs font-bold uppercase tracking-wider text-navy-muted"
                 >
-                  Nama
+                  {t.contact.nameLabel}
                 </label>
                 <input
                   id="nama"
@@ -111,7 +106,7 @@ export default function Contact() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Nama lengkap"
+                  placeholder={t.contact.namePh}
                   className={`mt-2 ${inputCls}`}
                 />
               </div>
@@ -128,7 +123,7 @@ export default function Contact() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
+                  placeholder={t.contact.emailPh}
                   className={`mt-2 ${inputCls}`}
                 />
               </div>
@@ -139,17 +134,17 @@ export default function Contact() {
                 htmlFor="jenis"
                 className="block text-xs font-bold uppercase tracking-wider text-navy-muted"
               >
-                Jenis kolaborasi
+                {t.contact.typeLabel}
               </label>
               <select
                 id="jenis"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
+                value={typeIdx}
+                onChange={(e) => setTypeIdx(Number(e.target.value))}
                 className={`mt-2 ${inputCls}`}
               >
-                {COLLAB_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                {t.contact.types.map((ty, i) => (
+                  <option key={ty} value={i}>
+                    {ty}
                   </option>
                 ))}
               </select>
@@ -160,7 +155,7 @@ export default function Contact() {
                 htmlFor="pesan"
                 className="block text-xs font-bold uppercase tracking-wider text-navy-muted"
               >
-                Pesan
+                {t.contact.messageLabel}
               </label>
               <textarea
                 id="pesan"
@@ -168,7 +163,7 @@ export default function Contact() {
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Ceritakan ide atau rencana kolaborasi Anda..."
+                placeholder={t.contact.messagePh}
                 className={`mt-2 resize-none ${inputCls}`}
               />
             </div>
@@ -180,18 +175,17 @@ export default function Contact() {
               {sent ? (
                 <>
                   <CheckCircle2 className="h-4 w-4" aria-hidden />
-                  Draf email dibuka di aplikasi email Anda
+                  {t.contact.sent}
                 </>
               ) : (
                 <>
                   <Send className="h-4 w-4" aria-hidden />
-                  Kirim Pesan
+                  {t.contact.submit}
                 </>
               )}
             </button>
             <p className="mt-3 text-center text-xs text-navy-muted">
-              Tombol ini akan membuka aplikasi email Anda dengan pesan yang
-              sudah tersusun, ditujukan ke email kampus.
+              {t.contact.note}
             </p>
           </form>
         </div>

@@ -10,6 +10,7 @@ import {
   Activity,
   MessageCircle,
 } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
 
 type Agent = {
   code: string;
@@ -63,56 +64,46 @@ const AGENTS: Agent[] = [
   },
 ];
 
-const FEED = [
-  'research-agent · menyaring 12 sumber (Scholar · SINTA · Scopus)',
-  'content-agent · draf naskah selesai — 640 kata, siap ditinjau',
-  'video-agent · narasi cocok dengan 7 peta adegan, 0 tumpang tindih',
-  'build-agent · typecheck · lint · build = 0 error',
-  'review-agent · 2 DOI resolve · tautan profil valid',
-  'notify-agent · notifikasi WhatsApp dikirim ke Achmad Udin Zailani (menunggu persetujuan)',
-  'human · persetujuan diterima — konten aman dipublikasikan ✓',
-];
-
 const VISIBLE_LINES = 4;
 
 const LINE_TONES = ['text-white/40', 'text-white/55', 'text-white/70', 'text-white'];
 
 export default function AgentTeam() {
+  const { t } = useLang();
+  const feed = t.agents.feed;
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(
-      () => setIdx((i) => (i + 1) % FEED.length),
+      () => setIdx((i) => (i + 1) % feed.length),
       2400,
     );
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const lines = Array.from(
     { length: VISIBLE_LINES },
-    (_, i) => FEED[(idx + i) % FEED.length],
+    (_, i) => feed[(idx + i) % feed.length],
   );
 
   return (
     <section id="agen" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
-          TIM AGENT AI
+          {t.agents.eyebrow}
         </p>
         <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Agent AI yang bekerja di tim ini — dengan manusia di setiap putaran
+          {t.agents.title}
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy-muted sm:text-base">
-          Lima agent berbagi tugas secara berurutan: menelusuri sumber,
-          menyusun naskah, merancang visual, membangun aset, lalu memverifikasi
-          hasilnya. Setiap keluaran melewati tinjauan manusia sebelum
-          dipublikasikan.
+          {t.agents.intro}
         </p>
 
         {/* Pipeline agent */}
         <div className="mt-12 flex flex-col gap-4 lg:flex-row lg:items-stretch">
-          {AGENTS.map(({ code, icon: Icon, name, role, desc, out }, i) => (
+          {AGENTS.map(({ code, icon: Icon, name }, i) => (
             <div key={code} className="contents">
               <article className="group flex flex-1 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
                 <div className="flex items-center justify-between gap-2">
@@ -124,16 +115,16 @@ export default function AgentTeam() {
                   </span>
                 </div>
                 <h3 className="mt-4 text-sm font-bold text-navy">{name}</h3>
-                <p className="mt-0.5 text-xs font-semibold text-brand">{role}</p>
+                <p className="mt-0.5 text-xs font-semibold text-brand">{t.agents.roles[i]}</p>
                 <p className="mt-2 flex-1 text-xs leading-relaxed text-navy-muted">
-                  {desc}
+                  {t.agents.descs[i]}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-navy-muted">
                   <ChevronRight
                     className="h-3 w-3 shrink-0 text-brand"
                     aria-hidden
                   />
-                  {out}
+                  {t.agents.outs[i]}
                 </span>
               </article>
               {i < AGENTS.length - 1 && (
@@ -156,12 +147,11 @@ export default function AgentTeam() {
             </span>
             <div className="flex-1">
               <p className="text-sm font-bold text-navy">
-                Human-in-the-loop — persetujuan wajib sebelum publikasi
+                {t.agents.humanTitle}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-navy-muted">
-                <strong className="text-navy">Achmad Udin Zailani</strong> memberi
-                arah, kritik, dan persetujuan akhir. Agent mempercepat kerja — tidak
-                ada data yang dipublikasikan ke web tanpa persetujuan manusia.
+                <strong className="text-navy">Achmad Udin Zailani</strong>{' '}
+                {t.agents.humanTextA}
               </p>
             </div>
             <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">
@@ -169,25 +159,25 @@ export default function AgentTeam() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
               </span>
-              Status: aktif
+              {t.agents.statusActive}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-brand/15 pt-4 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-navy shadow-sm">
               <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-              Notifikasi WhatsApp
+              {t.agents.waChip}
             </span>
             <ChevronRight className="h-3.5 w-3.5 text-brand/60" aria-hidden />
             <span className="rounded-full bg-white px-3 py-1.5 font-semibold text-navy shadow-sm">
-              Review Achmad Udin Zailani
+              {t.agents.reviewChip}
             </span>
             <ChevronRight className="h-3.5 w-3.5 text-brand/60" aria-hidden />
             <span className="rounded-full bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 shadow-sm">
-              Disetujui → publish ke web
+              {t.agents.approvedChip}
             </span>
             <span className="ml-auto text-[11px] text-navy-muted">
-              Gate aktif: data tidak tayang sebelum persetujuan.
+              {t.agents.gateNote}
             </span>
           </div>
         </div>
@@ -197,10 +187,10 @@ export default function AgentTeam() {
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-white/90">
               <Activity className="h-3.5 w-3.5 animate-pulse text-brand" aria-hidden />
-              agent-ops · aktivitas langsung
+              {t.agents.logTitle}
             </span>
             <span className="font-mono text-[10px] tracking-wider text-white/50">
-              human-approved pipeline
+              {t.agents.logStatus}
             </span>
           </div>
           <div

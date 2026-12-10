@@ -1,16 +1,10 @@
 ﻿import { ArrowDownRight, Mail } from 'lucide-react';
 import { ScholarIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
-
-const BADGES = [
-  'Human-Centered AI',
-  'SAFE AI',
-  'RAG for Public Service',
-  'AI for Wellbeing',
-  'Hilirisasi & UMKM',
-];
+import { useLang } from '@/i18n/LanguageContext';
 
 export default function Hero() {
+  const { t } = useLang();
   return (
     <section
       id="hero"
@@ -38,22 +32,19 @@ export default function Hero() {
             />
 
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1.5 text-[11px] font-bold tracking-widest text-brand">
-              HUMAN-CENTERED AI &bull; TELKOM UNIVERSITY JAKARTA
+              {t.hero.eyebrow}
             </p>
 
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]">
-              Membangun AI yang{' '}
-              <span className="text-brand">memahami manusia</span>, bukan
-              menggantikan manusia.
+              {t.hero.titlePre}{' '}
+              <span className="text-brand">{t.hero.titleHighlight}</span>{' '}
+              {t.hero.titlePost}
             </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-navy-muted sm:text-lg">
-              Saya <span className="font-semibold text-navy">Achmad Udin Zailani</span>,
-              dosen Telkom University Jakarta dan Ketua KK Insight. Riset saya
-              berfokus pada Human-Centered AI, HCI, Machine Learning, dan
-              Software Engineering untuk layanan publik, pendidikan, dan
-              kesehatan mental&mdash;dengan kolaborasi riset Universiti Malaysia
-              Sabah.
+              {t.hero.introBefore}{' '}
+              <span className="font-semibold text-navy">Achmad Udin Zailani</span>
+              {t.hero.introAfter}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -61,7 +52,7 @@ export default function Hero() {
                 href="#riset"
                 className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
               >
-                Lihat Riset
+                {t.hero.ctaResearch}
                 <ArrowDownRight className="h-4 w-4" aria-hidden />
               </a>
               <a
@@ -78,12 +69,12 @@ export default function Hero() {
                 className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-navy-muted transition hover:bg-gray-100"
               >
                 <Mail className="h-4 w-4" aria-hidden />
-                Hubungi
+                {t.hero.ctaContact}
               </a>
             </div>
 
             <div className="mt-10 flex flex-wrap gap-2">
-              {BADGES.map((b) => (
+              {t.hero.badges.map((b) => (
                 <span
                   key={b}
                   className="rounded-full bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-navy-muted"
@@ -105,7 +96,7 @@ export default function Hero() {
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-5 pb-5 pt-16">
                 <p className="text-sm font-semibold text-white">Achmad Udin Zailani, S.Kom., M.Kom.</p>
-                <p className="mt-1 text-xs text-white/85">Ketua KK Insight &middot; Dosen S1 Teknologi Informasi</p>
+                <p className="mt-1 text-xs text-white/85">{t.hero.role}</p>
               </div>
             </div>
           </div>

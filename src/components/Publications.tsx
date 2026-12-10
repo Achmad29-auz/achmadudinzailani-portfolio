@@ -1,6 +1,7 @@
 import { ExternalLink, BadgeCheck } from 'lucide-react';
 import { ScholarIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
+import { useLang } from '@/i18n/LanguageContext';
 
 type Publication = {
   title: string;
@@ -58,7 +59,8 @@ const PUBLICATIONS: Publication[] = [
   },
 ];
 
-function PublicationCard({ pub }: { pub: Publication }) {
+function PublicationCard({ pub, index }: { pub: Publication; index: number }) {
+  const { t } = useLang();
   return (
     <article className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
@@ -67,7 +69,7 @@ function PublicationCard({ pub }: { pub: Publication }) {
         </span>
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
           <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
-          Terverifikasi
+          {t.publications.verified}
         </span>
       </div>
       <h3 className="mt-4 text-base font-bold leading-snug text-navy">
@@ -86,25 +88,26 @@ function PublicationCard({ pub }: { pub: Publication }) {
         </a>
       )}
       <p className="mt-3 text-sm text-navy-muted">
-        <span className="font-semibold text-navy">Dampak: </span>
-        {pub.impact}
+        <span className="font-semibold text-navy">{t.publications.impactLabel} </span>
+        {t.publications.impacts[index] ?? pub.impact}
       </p>
     </article>
   );
 }
 
 export default function Publications() {
+  const { t } = useLang();
   return (
     <section id="publikasi" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="text-xs font-bold tracking-widest text-ember">PUBLIKASI</p>
+        <p className="text-xs font-bold tracking-widest text-ember">{t.publications.eyebrow}</p>
         <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Publikasi pilihan
+          {t.publications.title}
         </h2>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PUBLICATIONS.map((pub) => (
-            <PublicationCard key={pub.title} pub={pub} />
+          {PUBLICATIONS.map((pub, i) => (
+            <PublicationCard key={pub.title} pub={pub} index={i} />
           ))}
         </div>
 
@@ -115,7 +118,7 @@ export default function Publications() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/5 px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand/10"
           >
-            Lihat semua di Google Scholar
+            {t.publications.viewAll}
             <ScholarIcon className="h-4 w-4" aria-hidden />
           </a>
         </div>

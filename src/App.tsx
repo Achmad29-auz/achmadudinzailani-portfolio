@@ -14,9 +14,11 @@ import AgentTeam from '@/components/AgentTeam';
 import YouTube from '@/components/YouTube';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import { LanguageProvider } from '@/i18n/LanguageContext';
 
 function App() {
   return (
+    <LanguageProvider>
     <div className="min-h-screen bg-surface text-navy antialiased">
       <Navbar />
       <main>
@@ -37,6 +39,7 @@ function App() {
       </main>
       <Footer />
     </div>
+    </LanguageProvider>
   );
 }
 

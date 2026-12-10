@@ -1,5 +1,6 @@
-import { Brain, Network, BookOpen, Database, Users, Building2, Globe, type LucideIcon } from 'lucide-react';
+import { Brain, Network, Users, Building2, Globe, BookOpen, Database, type LucideIcon } from 'lucide-react';
 import { LINKS } from '@/data/content';
+import { useLang } from '@/i18n/LanguageContext';
 
 const FOCUS = [
   { icon: Database, label: 'Software Engineering' },
@@ -12,7 +13,6 @@ type Affiliation = {
   icon: LucideIcon;
   logo?: string;
   name: string;
-  desc: string;
   href: string | null;
 };
 
@@ -21,69 +21,51 @@ const AFFILIATIONS: Affiliation[] = [
     icon: Building2,
     logo: 'logo-telkom-university-jakarta-icon.png',
     name: 'Telkom University Jakarta',
-    desc: 'Dosen S1 Teknologi Informasi',
     href: 'https://jakarta.telkomuniversity.ac.id/',
   },
   {
     icon: Users,
     name: 'KK Insight',
-    desc: 'Ketua Kelompok Keahlian — Integrated System Intelligence and Human Oriented Technologies',
     href: LINKS.kkInsight,
   },
   {
     icon: Globe,
     name: 'AILO — Center of Excellence',
-    desc: 'Anggota/Tim AI Learning For Optimization, Telkom University',
     href: LINKS.ailo,
   },
   {
     icon: BookOpen,
     name: 'Universiti Malaysia Sabah',
-    desc: 'Kolaborasi riset/afiliasi publikasi UMS — Faculty of Computing and Informatics (2025–2026)',
     href: null,
   },
 ];
 
 export default function About() {
+  const { t } = useLang();
   return (
     <section id="tentang" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="text-xs font-bold tracking-widest text-ember">TENTANG SAYA</p>
+        <p className="text-xs font-bold tracking-widest text-ember">{t.about.eyebrow}</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Mengajar, meneliti, dan memastikan teknologi tetap manusiawi
+          {t.about.title}
         </h2>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4 text-base leading-relaxed text-navy-muted">
+            <p>{t.about.p1}</p>
             <p>
-              Saya adalah dosen pada program studi S1 Teknologi Informasi di
-              Telkom University Jakarta, dengan pengalaman lebih dari 15 tahun
-              dalam pengajaran dan riset di bidang Teknik Informatika dan
-              Teknologi Informasi.
+              {t.about.p2before}{' '}
+              <span className="font-semibold text-navy">{t.about.p2bold}</span>
+              {t.about.p2after}
             </p>
             <p>
-              Fokus riset saya berada di persimpangan{' '}
-              <span className="font-semibold text-navy">
-                Software Engineering, Data Mining, Machine Learning, dan
-                Human-Computer Interaction (HCI)
-              </span>
-              . Saya percaya teknologi—khususnya kecerdasan buatan—harus dirancang
-              bersama manusia, transparansi, dan dapat dipertanggungjawabkan,
-              terutama ketika digunakan untuk layanan publik, pendidikan, dan
-              kesehatan mental.
-            </p>
-            <p>
-              Saat ini saya menjabat sebagai Ketua Kelompok Keahlian (KK){' '}
-              <span className="font-semibold text-navy">Insight</span> —
-              Integrated System Intelligence and Human Oriented Technologies —
-              serta aktif di ekosistem{' '}
-              <span className="font-semibold text-navy">AILO</span> (AI Learning
-              For Optimization), Center of Excellence Telkom University. Riset
-              terbaru saya berkolaborasi dengan{' '}
-              <span className="font-semibold text-navy">
-                Universiti Malaysia Sabah (UMS)
-              </span>{' '}
-              pada publikasi 2025–2026.
+              {t.about.p3before}{' '}
+              <span className="font-semibold text-navy">Insight</span>{' '}
+              {t.about.p3mid}{' '}
+              <span className="font-semibold text-navy">AILO</span>{' '}
+              {t.about.p3mid2}{' '}
+              <span className="font-semibold text-navy">Universiti Malaysia Sabah (UMS)</span>{' '}
+              {t.about.p3after}
             </p>
 
             <div className="flex flex-wrap gap-2 pt-2">
@@ -100,7 +82,8 @@ export default function About() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {AFFILIATIONS.map(({ icon: Icon, logo, name, desc, href }) => {
+            {AFFILIATIONS.map(({ icon: Icon, logo, name, href }, i) => {
+              const desc = t.about.affiliations[i];
               const Card = href ? 'a' : 'div';
               return (
                 <Card

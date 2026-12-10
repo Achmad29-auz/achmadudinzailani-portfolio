@@ -31,16 +31,16 @@ export const CITATIONS_PER_YEAR = [
 ];
 
 export const NAV_ITEMS = [
-  { label: 'Tentang', href: '#tentang' },
-  { label: 'Riset', href: '#riset' },
-  { label: 'Roadmap', href: '#roadmap' },
-  { label: 'Publikasi', href: '#publikasi' },
-  { label: 'Pengajaran', href: '#pengajaran' },
-  { label: 'Pembimbingan', href: '#pembimbingan' },
-  { label: 'Dampak', href: '#dampak' },
-  { label: 'WEF 2027', href: '#wef' },
-  { label: 'Agent AI', href: '#agen' },
-  { label: 'YouTube', href: '#youtube' },
-  { label: 'Kontak', href: '#kontak' },
-];
+  { key: 'tentang', label: 'Tentang', href: '#tentang' },
+  { key: 'riset', label: 'Riset', href: '#riset' },
+  { key: 'roadmap', label: 'Roadmap', href: '#roadmap' },
+  { key: 'publikasi', label: 'Publikasi', href: '#publikasi' },
+  { key: 'pengajaran', label: 'Pengajaran', href: '#pengajaran' },
+  { key: 'pembimbingan', label: 'Pembimbingan', href: '#pembimbingan' },
+  { key: 'dampak', label: 'Dampak', href: '#dampak' },
+  { key: 'wef', label: 'WEF 2027', href: '#wef' },
+  { key: 'agen', label: 'Agent AI', href: '#agen' },
+  { key: 'youtube', label: 'YouTube', href: '#youtube' },
+  { key: 'kontak', label: 'Kontak', href: '#kontak' },
+] as const;
 

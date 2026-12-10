@@ -4,6 +4,8 @@
  * token warna brand (#C8102E) / ember (#B45F3C) yang sudah dipakai situs ini.
  */
 
+import { useLang } from '@/i18n/LanguageContext';
+
 /** Gauge busur untuk skor utama (0–100). */
 export function Gauge({
   value,
@@ -14,6 +16,7 @@ export function Gauge({
   label: string;
   sub?: string;
 }) {
+  const { t } = useLang();
   const cx = 100;
   const cy = 94;
   const r = 74;
@@ -26,7 +29,7 @@ export function Gauge({
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 200 120" className="w-full max-w-[240px]" role="img" aria-label={`${label}: ${clamped} dari 100`}>
+      <svg viewBox="0 0 200 120" className="w-full max-w-[240px]" role="img" aria-label={`${label}: ${clamped} ${t.pm.from100}`}>
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
           fill="none"
@@ -59,7 +62,7 @@ export function Gauge({
           className="fill-navy-muted"
           style={{ fontSize: 12, fontWeight: 600 }}
         >
-          dari 100
+          {t.pm.from100}
         </text>
       </svg>
       <p className="mt-1 text-sm font-bold text-navy">{label}</p>

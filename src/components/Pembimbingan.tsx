@@ -36,6 +36,7 @@ import {
 } from '@/lib/storage';
 import { exportSubmissionsDocx, exportSubmissionsPdf } from '@/lib/exportDoc';
 import { llmEnabled, proposeTitles } from '@/lib/llm';
+import { useLang } from '@/i18n/LanguageContext';
 import { Gauge, Radar, BarRow } from '@/components/charts';
 
 const KIND_ORDER: SourceKind[] = ['literasi', 'data', 'dataset', 'standar'];
@@ -62,7 +63,16 @@ const fieldCls =
   'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-navy placeholder:text-navy-muted/60 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 const labelCls = 'block text-[11px] font-bold uppercase tracking-wider text-navy-muted';
 
+const DIM_LABEL: Record<string, Record<string, string>> = {
+  fit: { id: 'Kecocokan Kepakaran', en: 'Expertise Fit', ms: 'Kesesuaian Kepakaran' },
+  consistency: { id: 'Konsistensi Tujuan', en: 'Objective Consistency', ms: 'Konsistensi Objektif' },
+  clarity: { id: 'Kejelasan Masalah', en: 'Problem Clarity', ms: 'Kejelasan Masalah' },
+  data: { id: 'Kelayakan Data', en: 'Data Feasibility', ms: 'Kebolehlaksanaan Data' },
+  method: { id: 'Kekuatan Metode', en: 'Method Strength', ms: 'Kekuatan Kaedah' },
+};
+
 export default function Pembimbingan() {
+  const { t: tr, locale } = useLang();
   const [jenis, setJenis] = useState<Jenis>('ta');
   const [nama, setNama] = useState('');
   const [nim, setNim] = useState('');
@@ -166,9 +176,9 @@ export default function Pembimbingan() {
     setSaveState(
       res.ok
         ? res.channel === 'supabase'
-          ? 'Tersimpan di server. Achmad Udin Zailani menerima ringkasan untuk ditinjau.'
-          : 'Tersimpan di perangkat ini (server belum aktif). Unduh atau salin untuk dikirim.'
-        : `Gagal menyimpan: ${res.error}`,
+          ? tr.pm.savedServer
+          : tr.pm.savedLocal
+        : `${tr.pm.saveFailed}: ${res.error}`,
     );
   };
 
@@ -186,21 +196,21 @@ export default function Pembimbingan() {
     const items = await listSubmissions();
     if (items.length === 0) {
       setDownloadMsg(
-        'Belum ada data tersimpan untuk diunduh. Kirim draf terlebih dahulu.',
+        tr.pm.noData,
       );
       return;
     }
     if (format === 'pdf') exportSubmissionsPdf(items);
     else exportSubmissionsDocx(items);
     setDownloadMsg(
-      `${format === 'pdf' ? 'PDF' : 'DOCX'} (${items.length} draf) mulai diunduh.`,
+      `${format === 'pdf' ? 'PDF' : 'DOCX'} (${items.length} ${locale === 'en' ? 'drafts' : 'draf'}) ${tr.pm.downloaded}`,
     );
     window.setTimeout(() => setDownloadMsg(null), 4000);
   };
 
   const dimensi = analysis?.dimensions ?? [];
   const radarAxes = dimensi.map((d) => ({
-    label: d.label.split(' ')[0],
+    label: (DIM_LABEL[d.key]?.[locale] ?? d.label).split(' ')[0],
     value: d.score,
   }));
 
@@ -208,21 +218,18 @@ export default function Pembimbingan() {
     <section id="pembimbingan" className="py-20 sm:py-24 bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
-          PEMBIMBINGAN &amp; PENDAMPINGAN PROPOSAL
+          {tr.pm.eyebrow}
         </p>
         <h2 className="mt-2 max-w-3xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Ajukan draf proposal — lihat sejalan mana dengan arah riset
+          {tr.pm.title}
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy-muted sm:text-base">
-          Platform terbuka untuk mahasiswa Tugas Akhir dan PKM. Draf Anda
-          dianalisis terhadap tiga arah riset yang saya pegang, lalu
-          dikembalikan berupa skor, judul alternatif, sumber data yang valid,
-          dan daftar perbaikan — semuanya bisa dikaji lebih lanjut.
+          {tr.pm.intro}
         </p>
 
         {/* tiga langkah */}
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, desc }, i) => (
+          {STEPS.map(({ icon: Icon, title }, i) => (
             <div
               key={title}
               className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
@@ -233,9 +240,9 @@ export default function Pembimbingan() {
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
-              <h3 className="mt-4 text-sm font-bold text-navy">{title}</h3>
+              <h3 className="mt-4 text-sm font-bold text-navy">{tr.pm.steps[i].title}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-navy-muted">
-                {desc}
+                {tr.pm.steps[i].desc}
               </p>
             </div>
           ))}
@@ -246,12 +253,12 @@ export default function Pembimbingan() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-surface-strong px-6 py-4">
             <div className="flex items-center gap-2.5">
               <FileText className="h-4 w-4 text-brand" aria-hidden />
-              <h3 className="text-sm font-bold text-navy">Formulir draf proposal</h3>
+              <h3 className="text-sm font-bold text-navy">{tr.pm.formTitle}</h3>
             </div>
             <div className="flex rounded-full border border-gray-200 bg-white p-1">
               {(
                 [
-                  { k: 'ta', label: 'Tugas Akhir', icon: GraduationCap },
+                  { k: 'ta', label: tr.pm.ta, icon: GraduationCap },
                   { k: 'pkm', label: 'PKM', icon: Rocket },
                 ] as const
               ).map(({ k, label, icon: Icon }) => (
@@ -276,31 +283,31 @@ export default function Pembimbingan() {
           <div className="grid gap-5 p-6 md:grid-cols-2">
             <div className="grid gap-5 sm:grid-cols-2 md:col-span-2">
               <div>
-                <label className={labelCls} htmlFor="pm-nama">Nama mahasiswa</label>
+                <label className={labelCls} htmlFor="pm-nama">{tr.pm.namaLabel}</label>
                 <input
                   id="pm-nama"
                   className={`${fieldCls} mt-1.5`}
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
-                  placeholder="Nama lengkap"
+                  placeholder={tr.pm.namaPh}
                   autoComplete="name"
                 />
               </div>
               <div>
-                <label className={labelCls} htmlFor="pm-nim">NIM</label>
+                <label className={labelCls} htmlFor="pm-nim">{tr.pm.nimLabel}</label>
                 <input
                   id="pm-nim"
                   className={`${fieldCls} mt-1.5`}
                   value={nim}
                   onChange={(e) => setNim(e.target.value)}
-                  placeholder="Nomor induk mahasiswa"
+                  placeholder={tr.pm.nimPh}
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
               <label className={labelCls} htmlFor="pm-judul">
-                Judul proposal
+                {tr.pm.judulLabel}
               </label>
               <input
                 id="pm-judul"
@@ -309,15 +316,15 @@ export default function Pembimbingan() {
                 onChange={(e) => setJudul(e.target.value)}
                 placeholder={
                   jenis === 'ta'
-                    ? 'mis. Rancang Bangun Asisten Kampus Berbasis RAG dengan Evaluasi Keterlacakan Jawaban'
-                    : 'mis. Penerapan Chatbot RAG untuk Meningkatkan Literasi AI di UMKM'
+                    ? tr.pm.judulPhTa
+                    : tr.pm.judulPhPkm
                 }
               />
             </div>
 
             <div className="md:col-span-2">
               <label className={labelCls} htmlFor="pm-masalah">
-                Rumusan masalah / latar belakang
+                {tr.pm.masalahLabel}
               </label>
               <textarea
                 id="pm-masalah"
@@ -325,13 +332,13 @@ export default function Pembimbingan() {
                 className={`${fieldCls} mt-1.5 resize-y`}
                 value={masalah}
                 onChange={(e) => setMasalah(e.target.value)}
-                placeholder="Apa yang sedang terjadi, celah apa yang ditemukan, dan siapa yang terdampak?"
+                placeholder={tr.pm.masalahPh}
               />
             </div>
 
             <div>
               <label className={labelCls} htmlFor="pm-tujuan">
-                Tujuan penelitian
+                {tr.pm.tujuanLabel}
               </label>
               <textarea
                 id="pm-tujuan"
@@ -339,13 +346,13 @@ export default function Pembimbingan() {
                 className={`${fieldCls} mt-1.5 resize-y`}
                 value={tujuan}
                 onChange={(e) => setTujuan(e.target.value)}
-                placeholder="Apa yang ingin dicapai — tulis dengan kata kerja terukur."
+                placeholder={tr.pm.tujuanPh}
               />
             </div>
 
             <div>
               <label className={labelCls} htmlFor="pm-metode">
-                Metode / pendekatan
+                {tr.pm.metodeLabel}
               </label>
               <textarea
                 id="pm-metode"
@@ -353,7 +360,7 @@ export default function Pembimbingan() {
                 className={`${fieldCls} mt-1.5 resize-y`}
                 value={metode}
                 onChange={(e) => setMetode(e.target.value)}
-                placeholder="Teknik, tahapan, dan cara memvalidasi hasil."
+                placeholder={tr.pm.metodePh}
               />
             </div>
 
@@ -362,10 +369,10 @@ export default function Pembimbingan() {
               <div className="flex items-center gap-2">
                 <Database className="h-4 w-4 text-brand" aria-hidden />
                 <span className={labelCls}>
-                  Sumber data yang akan dipakai (semua sudah diverifikasi)
+                  {tr.pm.sumberTitle}
                 </span>
                 <span className="ml-auto font-mono text-[11px] font-bold text-navy-muted">
-                  {sumber.length} dipilih
+                  {sumber.length} {tr.pm.dipilih}
                 </span>
               </div>
               <div className="mt-3 space-y-3">
@@ -406,8 +413,7 @@ export default function Pembimbingan() {
               </div>
               <p className="mt-2 flex items-center gap-1.5 text-[11px] text-navy-muted">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-                Titik hijau = terverifikasi 10 Des 2026. Tidak ada sumber yang
-                dimasukkan tanpa uji resolve.
+                {tr.pm.verifiedNote}
               </p>
             </div>
           </div>
@@ -435,11 +441,10 @@ export default function Pembimbingan() {
               ) : (
                 <Sparkles className="h-4 w-4" aria-hidden />
               )}
-              {busy ? 'Menganalisis…' : 'Analisis draf saya'}
+              {busy ? tr.pm.analyzing : tr.pm.analyze}
             </button>
             <p className="text-[11px] leading-snug text-navy-muted">
-              Analisis berjalan di perangkat Anda — draf tidak dikirim ke mana
-              pun sampai Anda menekan simpan.
+              {tr.pm.analyzeNote}
             </p>
           </div>
         </div>
@@ -451,7 +456,7 @@ export default function Pembimbingan() {
               <div className="flex items-center gap-2.5">
                 <Target className="h-4 w-4 text-brand" aria-hidden />
                 <h3 className="text-sm font-bold text-navy">
-                  Dashboard analisis — {jenis === 'ta' ? 'Tugas Akhir' : 'PKM'}
+                  {tr.pm.dashboard} — {jenis === 'ta' ? tr.pm.taWord : 'PKM'}
                 </h3>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -461,7 +466,7 @@ export default function Pembimbingan() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-navy transition hover:border-brand/40"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-                  Analisis ulang
+                  {tr.pm.redo}
                 </button>
                 <button
                   type="button"
@@ -474,7 +479,7 @@ export default function Pembimbingan() {
                   ) : (
                     <Send className="h-3.5 w-3.5" aria-hidden />
                   )}
-                  Kirim untuk ditinjau
+                  {tr.pm.sendReview}
                 </button>
               </div>
             </div>
@@ -491,7 +496,7 @@ export default function Pembimbingan() {
                 <Gauge
                   value={analysis.overall}
                   label={analysis.grade}
-                  sub={`Draf ${jenis === 'ta' ? 'Tugas Akhir' : 'PKM'} · ${analysis.stats.jumlahSumber} sumber data`}
+                  sub={`${locale === 'en' ? 'Draft' : 'Draf'} ${jenis === 'ta' ? tr.pm.taWord : 'PKM'} · ${analysis.stats.jumlahSumber} ${tr.pm.sourcesWord}` }
                 />
               </div>
 
@@ -499,7 +504,7 @@ export default function Pembimbingan() {
                 <div className="flex items-center gap-2">
                   <Layers className="h-4 w-4 text-brand" aria-hidden />
                   <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    Lima dimensi
+                    {tr.pm.fiveDims}
                   </h4>
                 </div>
                 <div className="mt-2">
@@ -511,7 +516,7 @@ export default function Pembimbingan() {
                 <div className="flex items-center gap-2">
                   <Target className="h-4 w-4 text-brand" aria-hidden />
                   <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    Kecocokan arah riset
+                    {tr.pm.researchFit}
                   </h4>
                 </div>
                 <div className="mt-5 space-y-4">
@@ -523,8 +528,8 @@ export default function Pembimbingan() {
                       color={a.color}
                       hint={
                         a.matched.length
-                          ? `${a.matched.length} istilah terdeteksi`
-                          : 'belum ada irisan istilah'
+                          ? `${a.matched.length} ${locale === 'en' ? 'terms detected' : locale === 'ms' ? 'istilah dikesan' : 'istilah terdeteksi'}`
+                          : locale === 'en' ? 'no term overlap yet' : locale === 'ms' ? 'belum ada pertindihan istilah' : 'belum ada irisan istilah'
                       }
                     />
                   ))}
@@ -536,16 +541,16 @@ export default function Pembimbingan() {
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  Rincian penilaian
+                  {tr.pm.detailTitle}
                 </h4>
                 <ul className="mt-4 space-y-3.5">
                   {dimensi.map((d) => (
                     <li key={d.key}>
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-xs font-bold text-navy">
-                          {d.label}
+                          {DIM_LABEL[d.key]?.[locale] ?? d.label}
                           <span className="ml-1.5 font-mono text-[10px] font-normal text-navy-muted">
-                            bobot {Math.round(d.weight * 100)}%
+                            {locale === 'en' ? 'weight' : locale === 'ms' ? 'wajaran' : 'bobot'} {Math.round(d.weight * 100)}%
                           </span>
                         </span>
                         <span className="font-mono text-xs font-bold text-navy-muted">
@@ -576,7 +581,7 @@ export default function Pembimbingan() {
 
               <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  Konsistensi judul ↔ tujuan
+                  {tr.pm.consistencyTitle}
                 </h4>
                 <p className="mt-3 flex items-baseline gap-2">
                   <span className="text-3xl font-extrabold tracking-tight text-navy">
@@ -584,7 +589,7 @@ export default function Pembimbingan() {
                     <span className="text-lg font-bold text-navy-muted">%</span>
                   </span>
                   <span className="text-xs font-semibold text-navy-muted">
-                    tumpang tindih kata kunci · skor konsistensi{' '}
+                    {tr.pm.overlapLabel}{' '}
                     <strong className="text-navy">
                       {analysis.consistency.score}
                     </strong>
@@ -593,7 +598,7 @@ export default function Pembimbingan() {
                 {analysis.consistency.issues.length === 0 ? (
                   <p className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-50 px-3.5 py-3 text-xs font-medium text-emerald-800">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                    Judul, masalah, dan tujuan sudah saling menopang.
+                    {tr.pm.consistencyOk}
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-2">
@@ -611,7 +616,7 @@ export default function Pembimbingan() {
 
                 <div className="mt-4 border-t border-gray-100 pt-4">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-navy-muted">
-                    Kata kunci terdeteksi
+                    {tr.pm.detectedTerms}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {analysis.matchedTerms.length ? (
@@ -625,14 +630,14 @@ export default function Pembimbingan() {
                       ))
                     ) : (
                       <span className="text-[11px] text-navy-muted">
-                        Belum ada istilah arah riset yang terbaca.
+                        {tr.pm.noTerms}
                       </span>
                     )}
                   </div>
                   {analysis.missingTerms.length > 0 && (
                     <>
                       <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-navy-muted">
-                        Belum muncul — pertimbangkan
+                        {tr.pm.missingTerms}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {analysis.missingTerms.map((t) => (
@@ -656,7 +661,7 @@ export default function Pembimbingan() {
                 <div className="flex items-center gap-2">
                   <Lightbulb className="h-4 w-4 text-ember" aria-hidden />
                   <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    Usulan judul — selaras dengan draf Anda
+                    {tr.pm.titleSuggestions}
                   </h4>
                 </div>
                 {llmEnabled && (
@@ -671,7 +676,7 @@ export default function Pembimbingan() {
                     ) : (
                       <Sparkles className="h-3 w-3" aria-hidden />
                     )}
-                    Perhalus dengan model bahasa besar
+                    {tr.pm.llmRefine}
                   </button>
                 )}
               </div>
@@ -688,10 +693,10 @@ export default function Pembimbingan() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-mono text-[10px] font-bold text-navy-muted">
-                            OPSI {i + 1}
+                            {tr.pm.option} {i + 1}
                           </span>
                           <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700 shadow-sm">
-                            {fit} cocok
+                            {fit} {tr.pm.fitWord}
                           </span>
                         </div>
                         <p className="mt-2.5 flex-1 text-sm font-semibold leading-snug text-navy">
@@ -707,7 +712,7 @@ export default function Pembimbingan() {
                           ) : (
                             <Copy className="h-3 w-3" aria-hidden />
                           )}
-                          {copied === `t-${i}` ? 'Tersalin' : 'Salin judul'}
+                          {copied === `t-${i}` ? tr.pm.copied : tr.pm.copyTitle}
                         </button>
                       </li>
                     );
@@ -716,8 +721,7 @@ export default function Pembimbingan() {
 
               {llmTitles !== null && llmTitles.length === 0 && (
                 <p className="mt-3 text-[11px] text-navy-muted">
-                  Model bahasa besar belum aktif di server. Gunakan tiga usulan
-                  di atas — sudah dihasilkan dari draf Anda.
+                  {tr.pm.llmOffNote}
                 </p>
               )}
             </div>
@@ -727,7 +731,7 @@ export default function Pembimbingan() {
               <div className="flex items-center gap-2">
                 <Database className="h-4 w-4 text-brand" aria-hidden />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  Sumber data valid yang disarankan
+                  {tr.pm.sourceRecTitle}
                 </h4>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -755,7 +759,7 @@ export default function Pembimbingan() {
                       {reason}
                     </p>
                     <p className="mt-2 font-mono text-[10px] text-emerald-700">
-                      ✓ diverifikasi {source.verified}
+                      ✓ {tr.pm.verifiedOn} {source.verified}
                     </p>
                   </a>
                 ))}
@@ -767,10 +771,10 @@ export default function Pembimbingan() {
               <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
                 <span className="inline-flex items-center gap-2 text-sm font-bold">
                   <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden />
-                  Urutan perbaikan
+                  {tr.pm.actionOrder}
                 </span>
                 <span className="font-mono text-[10px] tracking-wider text-white/50">
-                  {analysis.actions.length} langkah
+                  {analysis.actions.length} {tr.pm.stepsWord}
                 </span>
               </div>
               <ol className="divide-y divide-white/8 px-6">
@@ -789,7 +793,7 @@ export default function Pembimbingan() {
                               : 'bg-white/15 text-white/80'
                         }`}
                       >
-                        {a.priority}
+                        {locale === 'en' ? (a.priority === 'tinggi' ? 'high' : a.priority === 'sedang' ? 'medium' : 'low') : a.priority}
                       </span>
                       <span className="text-sm leading-relaxed text-white/85">
                         {a.text}
@@ -805,7 +809,7 @@ export default function Pembimbingan() {
                   className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden />
-                  Kirim ringkasan via WhatsApp
+                  {tr.pm.waSend}
                 </button>
                 <button
                   type="button"
@@ -819,25 +823,25 @@ export default function Pembimbingan() {
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden />
                   )}
-                  {copied === 'all' ? 'Tersalin' : 'Salin ringkasan'}
+                  {copied === 'all' ? tr.pm.copied : tr.pm.copySummary}
                 </button>
                 <button
                   type="button"
                   onClick={() => unduhDokumen('pdf')}
-                  title="Unduh semua draf tersimpan sebagai PDF"
+                  title={tr.pm.downloadPdfTitle}
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden />
-                  Unduh PDF
+                  {tr.pm.downloadPdf}
                 </button>
                 <button
                   type="button"
                   onClick={() => unduhDokumen('docx')}
-                  title="Unduh semua draf tersimpan sebagai DOCX (Word)"
+                  title={tr.pm.downloadDocxTitle}
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden />
-                  Unduh DOCX
+                  {tr.pm.downloadDocx}
                 </button>
                 {downloadMsg && (
                   <span className="w-full text-[11px] font-medium text-emerald-300">
@@ -845,7 +849,7 @@ export default function Pembimbingan() {
                   </span>
                 )}
                 <span className="ml-auto font-mono text-[10px] text-white/40">
-                  {supabaseEnabled ? 'server aktif' : 'penyimpanan lokal'}
+                  {supabaseEnabled ? tr.pm.serverActive : tr.pm.localStorage}
                 </span>
               </div>
             </div>
@@ -854,23 +858,11 @@ export default function Pembimbingan() {
 
         {/* catatan transparansi */}
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            {
-              icon: ShieldCheck,
-              title: 'Sumber terverifikasi',
-              desc: 'Seluruh tautan diuji resolve. Domain mati dicatat dan tidak dipakai.',
-            },
-            {
-              icon: Target,
-              title: 'Skor bisa ditelusuri',
-              desc: 'Setiap skor punya catatan dan daftar istilah pemicunya — bukan angka misterius.',
-            },
-            {
-              icon: Sparkles,
-              title: 'Manusia tetap menentukan',
-              desc: 'Agent AI menyiapkan ringkasan; keputusan akhir ada di Achmad Udin Zailani.',
-            },
-          ].map(({ icon: Icon, title, desc }) => (
+          {tr.pm.transparency.map((card, ci) => {
+            const Icon = [ShieldCheck, Target, Sparkles][ci];
+            const title = card.title;
+            const desc = card.desc;
+            return (
             <div
               key={title}
               className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
@@ -885,12 +877,13 @@ export default function Pembimbingan() {
                 </p>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <p className="mt-6 flex items-center gap-1.5 text-[11px] text-navy-muted">
           <ArrowRight className="h-3.5 w-3.5 text-brand" aria-hidden />
-          Tiga arah riset yang dipakai sebagai acuan:{' '}
+          {tr.pm.threeAreas}{' '}
           {AREAS.map((a) => a.short).join(' · ')}
         </p>
       </div>

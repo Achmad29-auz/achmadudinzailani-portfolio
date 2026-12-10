@@ -1,6 +1,8 @@
 import { LINKS } from '@/data/content';
+import { useLang } from '@/i18n/LanguageContext';
 
 export default function Footer() {
+  const { t } = useLang();
   return (
     <footer className="bg-navy text-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
@@ -15,9 +17,7 @@ export default function Footer() {
               </p>
             </div>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/60">
-              Dosen S1 Teknologi Informasi & Ketua KK Insight · Telkom
-              University Jakarta · Anggota/Tim AILO, Center of Excellence ·
-              Kolaborasi riset Universiti Malaysia Sabah.
+              {t.footer.desc}
             </p>
             <a
               href="https://jakarta.telkomuniversity.ac.id/"
@@ -63,8 +63,8 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Achmad Udin Zailani. Hak cipta dilindungi.</p>
-          <p>Data publik tervalidasi (Scholar/AILO/DOI).</p>
+          <p>{t.footer.copyright}</p>
+          <p>{t.footer.validated}</p>
         </div>
       </div>
     </footer>
