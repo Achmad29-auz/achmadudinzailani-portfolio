@@ -68,7 +68,7 @@ Butuh CLI Supabase: `npm i -g supabase` lalu `supabase login`.
 ```powershell
 supabase init                      # sekali saja (folder supabase/ sudah ada)
 supabase functions deploy propose-titles --no-verify-jwt
-supabase secrets set LLM_API_KEY=<kunci-model> LLM_MODEL=gpt-4o-mini
+supabase secrets set LLM_API_KEY=<kunci-gratuit-Groq>
 ```
 
 - Kunci model **hanya** disimpan di Supabase sebagai secret — tidak pernah

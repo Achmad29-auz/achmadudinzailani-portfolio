@@ -7,10 +7,10 @@
 //
 // Deploy:
 //   supabase functions deploy propose-titles --no-verify-jwt
-//   supabase secrets set LLM_API_KEY=... LLM_MODEL=...
+//   supabase secrets set LLM_API_KEY=...
 //
-// Default memakai endpoint OpenAI-compatible. Ganti LLM_API_URL bila memakai
-// provider lain (Groq, Together, OpenRouter, dll).
+// Default memakai endpoint OpenAI-compatible Groq (model gratis llama-3.3-70b-versatile).
+// Ganti LLM_API_URL bila memakai provider lain (OpenAI, Together, OpenRouter, dll).
 // ============================================================================
 
 const CORS = {
@@ -71,8 +71,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     const apiUrl = Deno.env.get('LLM_API_URL') ??
-      'https://api.openai.com/v1/chat/completions';
-    const model = Deno.env.get('LLM_MODEL') ?? 'gpt-4o-mini';
+      'https://api.groq.com/openai/v1/chat/completions';
+    const model = Deno.env.get('LLM_MODEL') ?? 'llama-3.3-70b-versatile';
 
     const res = await fetch(apiUrl, {
       method: 'POST',
