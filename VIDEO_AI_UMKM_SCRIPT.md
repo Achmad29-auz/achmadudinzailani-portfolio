@@ -1,47 +1,41 @@
-# Video: AI untuk UMKM — Mulai dari yang Hemat Komputasi (Versi 7 Menit)
+# Video: AI untuk UMKM — Mulai dari yang Hemat Komputasi (Versi 6:31)
 
-Video edukasi **±7 menit 8 detik** (1280×720, 24 fps) untuk section YouTube
-situs personal. Visual: 12 adegan animasi editorial maroon Telkom University
-dengan zoom sinematik + crossfade antar-adegan. Narasi AI Bahasa Indonesia
-profesional (bukan kloning suara — lihat catatan). Subtitle Bahasa Indonesia
-tersedia sebagai track tertanam (mov_text) dan berkas WebVTT untuk web.
+Video edukasi **6 menit 31 detik** (1280×720, 20 fps) — 12 adegan animasi
+bergerak dengan narasi AI pria Bahasa Indonesia dan subtitle tertanam.
+**Status: master file disimpan lokal untuk diunggah sendiri oleh pemilik
+ke YouTube. Video SENGAJA tidak dipasang di situs web personal.**
 
-## Struktur & naskah narasi
+## Lokasi master
 
-| # | Adegan (visual) | Narasi (ringkas) |
+`D:\Achmad_Udin_Zailani_Impact_Platform\content\video\umkm-ai-hemat-7menit.mp4`
+(+ subtitle pendamping `.srt` / `.vtt` di folder yang sama, 6,9 MB)
+
+## Struktur 12 adegan
+
+| # | Adegan | Gerak khas |
 | --- | --- | --- |
-| 01 | Judul besar + ilustrasi toko | Mulai dari yang kecil dan data yang sudah dimiliki — bukan server mahal |
-| 02 | Tiga kartu biaya (server, langganan, tim) dicoret → tugas jelas | Mengapa AI terasa mahal: tanpa tugas jelas, semua terasa besar |
-| 03 | Tiga pilar prinsip | Pakai yang sudah ada · pakai yang kecil · jalankan saat perlu |
-| 04 | Checklist data usaha + kartu hasil | Langkah 1: rapikan produk, harga, jam layanan, FAQ, versi bertanggal |
-| 05 | Tabel contoh satu baris satu produk | Satu spreadsheet sederhana sudah cukup untuk memulai |
-| 06 | Mockup ponsel katalog & template | Langkah 2: WhatsApp katalog, dokumen bersama, template jawaban |
-| 07 | Alur panah: tanya → cari dokumen → jawab bersumber | Langkah 3: asisten hanya menjawab dari dokumen resmi; belum tahu → manusia |
-| 08 | Contoh chat pelanggan → asisten + chip sumber | Jam buka & stok ukuran 42 terjawab dari katalog; garansi diteruskan |
-| 09 | Tiga langkah uji kecil + pagar privasi | Langkah 4: uji 5–10 pelanggan, perbaiki dokumennya, jaga data sensitif |
-| 10 | Tangga skala 1→3 jenis pertanyaan + kartu hitung kebutuhan | Naikkan skala pelan-pelan; ukur pertanyaan/hari & yang tetap perlu manusia |
-| 11 | Empat kartu kesalahan umum | Mulai dari alat · dokumen tak dikurasi · jawab di luar data · lupakan manusia |
-| 12 | Rumus 4 langkah + pernyataan penutup + kontak | Data rapi · alat yang sudah ada · asisten bersumber · uji kecil dulu |
+| 01 | Judul + toko | orang berjalan, kilau beterbangan |
+| 02 | Mengapa terasa mahal? | sorotan bergantian 3 kartu biaya + titik alir |
+| 03 | Prinsip hemat (3 pilar) | sorotan bergantian antar pilar + titik alir |
+| 04 | Langkah 1: rapikan data | bilah pindai menyusuri checklist |
+| 05 | Satu spreadsheet rapi | sorotan baris tabel bergantian |
+| 06 | Langkah 2: alat yang sudah ada | indikator mengetik di ponsel + sorotan kartu |
+| 07 | Langkah 3: cara kerja asisten | titik alir mengalir antar kotak alur |
+| 08 | Contoh chat nyata | indikator mengetik + sorotan chip sumber |
+| 09 | Langkah 4: uji kecil | sorotan bergantian 3 langkah |
+| 10 | Naikkan skala | titik menaiki tangga langkah |
+| 11 | Empat kesalahan mahal | cincin berdenyut pada lencana silang |
+| 12 | Rumus penutup + kontak | kilau beterbangan |
 
-Teks narasi lengkap per adegan tersimpan di berkas produksi lokal
-(`lines2.txt`) dan sebagai subtitle (`umkm-ai-hemat.vtt` di repo).
+Transisi antar-adegan: crossfade 0,5 detik + progress bar global di bawah.
 
-## Catatan suara — transparan
+## Narasi & suara
 
-- Narasi dihasilkan AI (suara profesional Bahasa Indonesia) agar video bisa
-  selesai sekarang. **Bukan kloning suara Achmad Udin Zailani** dan tidak
-  diklaim sebagai suara beliau (generator video eksternal di lingkungan
-  produksi tidak memiliki kredensial).
-- Mengganti dengan suara asli: rekam 12 baris naskah (±130 kata/menit),
-  render ulang dengan durasi baris baru — struktur adegan tetap sama.
-
-## Berkas
-
-| Berkas | Fungsi |
-| --- | --- |
-| `public/videos/umkm-ai-hemat.mp4` | video final 7:08 (H.264 + AAC + subtitle tertanam) |
-| `public/videos/umkm-ai-hemat-thumb.jpg` | thumbnail/poster kartu |
-| `public/videos/umkm-ai-hemat.vtt` | subtitle WebVTT untuk pemutar web |
+- Suara: AI pria Bahasa Indonesia (`id-ID-ArdiNeural`, tempo −12% agar
+  penyampaian tenang dan natural). **Bukan kloning suara Achmad Udin
+  Zailani** — pengganti rekaman suara asli cukup menukar track narasi
+  dengan durasi per baris yang sama.
+- Teks narasi lengkap per adegan ada di subtitle SRT pendamping.
 
 ## Siap unggah ke YouTube (salin-tempel)
 
@@ -54,8 +48,5 @@ Teks narasi lengkap per adegan tersimpan di berkas produksi lokal
 
 ## Produksi (ringkas)
 
-1. Narasi per adegan (12 klip) → WAV, total ±433 detik.
-2. 12 adegan digambar PIL (1280×720); tiap adegan dianimasikan zoom
-   masuk/keluar sinematik, lalu digabung crossfade 0,5 dtk (total akhir
-   ±428 detik = 7:08).
-3. Subtitle SRT dari timing narasi → tertanam sebagai mov_text + WebVTT.
+Narasi per adegan → WAV. Adegan digambar PIL, animasi overlay per-frame
+(20 fps, render streaming ke ffmpeg), subtitle SRT dari timing narasi.
