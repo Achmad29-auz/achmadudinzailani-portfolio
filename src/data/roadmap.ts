@@ -100,6 +100,13 @@ export const ROADMAP: RoadmapYear[] = [
         state: 'berjalan',
       },
       {
+        pillar: 'produk',
+        title: 'Karya Konselor Digital tercatat di AILO (2025)',
+        desc: 'Profil AILO Achmad Udin Zailani mencatat Aplikasi Konselor Digital — fondasi jalur wellbeing yang tetap psychoeducation dengan guardrail manusia.',
+        output: 'Entri karya terverifikasi di profil AILO',
+        state: 'sudah',
+      },
+      {
         pillar: 'didik',
         title: 'Platform Pembimbingan TA/PKM tayang',
         desc: 'Mahasiswa mengirim draf, menerima skor selaras, judul alternatif, dan sumber data valid.',
