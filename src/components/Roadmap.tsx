@@ -467,10 +467,10 @@ export default function Roadmap() {
           Goal yang terukur — indikator, cara ukur, dan bukti
         </h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
-          Ambang angka target ditetapkan pada tinjauan tahunan pertama (2027)
-          bersama Achmad Udin Zailani; yang dikunci sekarang adalah definisi
-          indikator dan sumber buktinya agar pencapaiannya dapat diaudit —
-          bukan sekadar klaim.
+          Definisi indikator dan sumber buktinya dikunci agar pencapaiannya
+          dapat diaudit — bukan sekadar klaim. Angka awal memakai target
+          roadmap pribadi Achmad Udin Zailani (antara lain akurasi ≥85% dan
+          1.000 pengguna pada 2026), yang ditinjau ulang pada 2027.
         </p>
         <div className="mt-5 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full min-w-[680px] text-left text-xs">

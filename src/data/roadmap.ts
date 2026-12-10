@@ -68,7 +68,7 @@ export const ROADMAP: RoadmapYear[] = [
     theme: 'Fondasi & Bukti Awal',
     short: 'Fondasi',
     tagline:
-      'Tiga arah riset dibuktikan lewat publikasi, hibah, dan platform yang sudah hidup.',
+      'Tiga arah riset dibuktikan lewat publikasi, hibah, dan platform yang sudah hidup. Selaras fase TUJ 2026: Foundation & Acceleration.',
     color: '#C8102E',
     milestones: [
       {
@@ -127,7 +127,7 @@ export const ROADMAP: RoadmapYear[] = [
     theme: 'Validasi & Tahun Keterampilan',
     short: 'Validasi',
     tagline:
-      'Beralih dari bukti awal ke validasi pengguna nyata — sejalan fokus WEF Future of Jobs 2027.',
+      'Beralih dari bukti awal ke validasi pengguna nyata — sejalan fokus WEF Future of Jobs 2027 dan fase TUJ 2027: Growth & Expansion.',
     color: '#D4845F',
     milestones: [
       {
@@ -179,7 +179,7 @@ export const ROADMAP: RoadmapYear[] = [
     theme: 'Skala & Hilirisasi',
     short: 'Skala',
     tagline:
-      'Pilot yang terbukti dinaikkan skala: layanan kampus, UMKM, dan sekolah.',
+      'Pilot yang terbukti dinaikkan skala: layanan kampus, UMKM, dan sekolah — menuju fase TUJ 2028: National Excellent Achievement.',
     color: '#B45F3C',
     milestones: [
       {
@@ -412,7 +412,7 @@ export const ALIGNMENT_LAYERS: AlignmentLayer[] = [
   {
     level: 'Kampus Jakarta',
     title: 'Direktorat Kampus Jakarta — rumah KK Insight',
-    desc: 'Kampus Jakarta menjalankan visi & misi Telkom University yang sama (SAFE AI 2028, kontribusi SDG) dan menjadi rumah bagi KK Insight serta program S1 Teknologi Informasi.',
+    desc: 'Renstra Direktorat TUJ 2024–2028 (Rolling Out 2025, disahkan 17 Jun 2026): visi National Excellent Entrepreneurial berbasis SAFE AI di ekosistem urban menuju 2028; roadmap TUJ 2026 Foundation & Acceleration → 2027 Growth & Expansion → 2028 National Excellent Achievement, berfokus Creative Industries, Digital Economy, Entrepreneurship. Achmad tersurat dalam tim penyusun sebagai Ketua Kelompok Keahlian.',
     sourceLabel: 'Visi & Misi Telkom University Jakarta',
     sourceUrl:
       'https://jakarta.telkomuniversity.ac.id/visi-misi-dan-tujuan-telkom-university-jakarta/',
@@ -515,7 +515,7 @@ export const ROADMAP_KPIS: RoadmapKpi[] = [
   {
     pillar: 'riset',
     indicator: 'Keterlacakan jawaban RAG',
-    measure: '% benar jawaban bersitasi pada benchmark uji terkunci berversi (retrieval & groundedness terpisah, n & rubric tercatat)',
+    measure: '% benar jawaban bersitasi pada benchmark uji terkunci berversi (retrieval & groundedness terpisah, n & rubric tercatat) — target roadmap pribadi 2026: akurasi ≥85%',
     evidence: 'Laporan evaluasi bertanggal + versi dataset/model (2027 dst.)',
   },
   {
@@ -527,14 +527,14 @@ export const ROADMAP_KPIS: RoadmapKpi[] = [
   {
     pillar: 'produk',
     indicator: 'Mitra aktif memakai produk',
-    measure: 'Jumlah mitra (unit layanan/UMKM/sekolah) aktif ≥ ambang pakai & bertahan ≥3 bulan; untuk SahabatTenang: % peserta selesai modul + kasus berisiko dirujuk (log teranonimkan)',
+    measure: 'Jumlah mitra/pengguna aktif ≥ ambang pakai & bertahan ≥3 bulan — target roadmap pribadi: 1.000 pengguna (2026), 20 mitra (2027), 2.000 pengguna SahabatTenang (2028); untuk SahabatTenang: % selesai modul + kasus berisiko dirujuk (log teranonimkan)',
     evidence: 'Log platform + konfirmasi mitra · SINTA Abdimas',
   },
   {
     pillar: 'produk',
     indicator: 'Teknologi terpasang & beroperasi',
-    measure: 'Jumlah instalasi (IoT, dashboard, asisten) yang beroperasi terverifikasi',
-    evidence: 'Dokumentasi penerapan · laporan abdimas',
+    measure: 'Jumlah instalasi (IoT, dashboard, asisten) yang beroperasi terverifikasi — target roadmap pribadi: mencapai TRL 7 pada fase hilirisasi (2029)',
+    evidence: 'Dokumentasi penerapan · laporan abdimas · SINTA',
   },
   {
     pillar: 'didik',
