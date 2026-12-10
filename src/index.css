@@ -45,4 +45,19 @@ h2 {
   html {
     scroll-behavior: auto;
   }
+  .flow-line {
+    animation: none;
+  }
+}
+
+/* Garis alir beranimasi untuk visual arah (linimasa, dsb.) */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.flow-line {
+  stroke-dasharray: 12 8;
+  animation: flow-dash 1.1s linear infinite;
 }

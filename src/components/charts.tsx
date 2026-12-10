@@ -27,9 +27,29 @@ export function Gauge({
   const color =
     clamped >= 75 ? '#15803D' : clamped >= 55 ? '#9C4A2E' : '#B6252A';
 
+  // Mata panah di ujung busur, menunjuk arah progres (tangen searah jarum jam dari kiri atas).
+  const theta = angle;
+  const dirX = Math.sin(theta);
+  const dirY = Math.cos(theta);
+  const perpX = -dirY;
+  const perpY = dirX;
+  const tipX = x + dirX * 11;
+  const tipY = y + dirY * 11;
+  const baseAX = x - dirX * 3 + perpX * 7;
+  const baseAY = y - dirY * 3 + perpY * 7;
+  const baseBX = x - dirX * 3 - perpX * 7;
+  const baseBY = y - dirY * 3 - perpY * 7;
+  const showArrow = clamped > 2 && clamped < 99.5;
+
   return (
     <div className="flex flex-col items-center">
       <svg viewBox="0 0 200 120" className="w-full max-w-[240px]" role="img" aria-label={`${label}: ${clamped} ${t.pm.from100}`}>
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={color} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={color} />
+          </linearGradient>
+        </defs>
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
           fill="none"
@@ -41,9 +61,15 @@ export function Gauge({
           <path
             d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`}
             fill="none"
-            stroke={color}
+            stroke="url(#gaugeGrad)"
             strokeWidth="16"
             strokeLinecap="round"
+          />
+        )}
+        {showArrow && (
+          <polygon
+            points={`${tipX.toFixed(1)},${tipY.toFixed(1)} ${baseAX.toFixed(1)},${baseAY.toFixed(1)} ${baseBX.toFixed(1)},${baseBY.toFixed(1)}`}
+            fill={color}
           />
         )}
         <text
@@ -60,13 +86,13 @@ export function Gauge({
           y={cy + 14}
           textAnchor="middle"
           className="fill-navy-muted"
-          style={{ fontSize: 12, fontWeight: 600 }}
+          style={{ fontSize: 13, fontWeight: 700 }}
         >
           {t.pm.from100}
         </text>
       </svg>
-      <p className="mt-1 text-sm font-bold text-navy">{label}</p>
-      {sub && <p className="mt-0.5 text-center text-xs text-navy-muted">{sub}</p>}
+      <p className="mt-1 text-base font-bold text-navy">{label}</p>
+      {sub && <p className="mt-0.5 text-center text-sm text-navy-muted">{sub}</p>}
     </div>
   );
 }
@@ -97,11 +123,17 @@ export function Radar({
     // viewBox ketat mengelilingi bbox isi (±9 unit padding) agar tidak ada
     // ruang mati; max-w menjaga skala font label tetap terbaca.
     <svg
-      viewBox="-34 -6 320 236"
+      viewBox="-42 -12 336 252"
       className="mx-auto w-full max-w-[340px]"
       role="img"
       aria-label="Radar dimensi proposal"
     >
+      <defs>
+        <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#B6252A" stopOpacity="0.30" />
+          <stop offset="100%" stopColor="#9C4A2E" stopOpacity="0.10" />
+        </linearGradient>
+      </defs>
       {[0.25, 0.5, 0.75, 1].map((g) => (
         <polygon
           key={g}
@@ -113,9 +145,26 @@ export function Radar({
       ))}
       {axes.map((_, i) => {
         const [x, y] = pt(i, 1);
-        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#FBEDEA" strokeWidth="1" />;
+        const a = (-90 + (360 / n) * i) * (Math.PI / 180);
+        const dx = Math.cos(a);
+        const dy = Math.sin(a);
+        const tipX = x + dx * 7;
+        const tipY = y + dy * 7;
+        const b1x = x - dx * 2 - dy * 4.5;
+        const b1y = y - dy * 2 + dx * 4.5;
+        const b2x = x - dx * 2 + dy * 4.5;
+        const b2y = y - dy * 2 - dx * 4.5;
+        return (
+          <g key={i}>
+            <line x1={cx} y1={cy} x2={x} y2={y} stroke="#FBEDEA" strokeWidth="1" />
+            <polygon
+              points={`${tipX.toFixed(1)},${tipY.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)}`}
+              fill="#D9A3A8"
+            />
+          </g>
+        );
       })}
-      <polygon points={dataPoly} fill="rgba(182,37,42,0.18)" stroke="#B6252A" strokeWidth="2.5" strokeLinejoin="round" />
+      <polygon points={dataPoly} fill="url(#radarFill)" stroke="#B6252A" strokeWidth="2.5" strokeLinejoin="round" />
       {axes.map((a, i) => {
         const [x, y] = pt(i, Math.max(0.06, a.value / 100));
         return <circle key={i} cx={x} cy={y} r="4" fill="#B6252A" stroke="#fff" strokeWidth="1.5" />;
@@ -130,16 +179,16 @@ export function Radar({
               y={y}
               textAnchor={anchor}
               className="fill-navy"
-              style={{ fontSize: 11, fontWeight: 700 }}
+              style={{ fontSize: 12.5, fontWeight: 700 }}
             >
               {a.label}
             </text>
             <text
               x={x}
-              y={y + 13}
+              y={y + 15}
               textAnchor={anchor}
               className="fill-navy-muted"
-              style={{ fontSize: 11, fontWeight: 700 }}
+              style={{ fontSize: 12.5, fontWeight: 800 }}
             >
               {a.value}
             </text>
@@ -165,18 +214,21 @@ export function BarRow({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-bold text-navy">{label}</span>
-        <span className="font-mono text-xs font-bold text-navy-muted">{value}</span>
+        <span className="text-sm font-bold text-navy">{label}</span>
+        <span className="font-mono text-sm font-bold text-navy-muted">{value}</span>
       </div>
-      <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-surface-strong">
+      <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-surface-strong">
         <div
           className="h-full rounded-full transition-[width] duration-700"
-          style={{ width: `${Math.max(2, Math.min(100, value))}%`, backgroundColor: color }}
+          style={{
+            width: `${Math.max(2, Math.min(100, value))}%`,
+            background: `linear-gradient(90deg, ${color}B3, ${color})`,
+          }}
           role="img"
           aria-label={`${label}: ${value}`}
         />
       </div>
-      {hint && <p className="mt-1 text-[11px] leading-snug text-navy-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-xs leading-snug text-navy-muted">{hint}</p>}
     </div>
   );
 }
@@ -214,7 +266,7 @@ export function Donut({
         </text>
       </svg>
       <div>
-        <p className="text-xs font-bold text-navy">{label}</p>
+        <p className="text-sm font-bold text-navy">{label}</p>
       </div>
     </div>
   );

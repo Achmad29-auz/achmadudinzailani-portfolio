@@ -1,4 +1,4 @@
-import { GraduationCap, TrendingUp } from 'lucide-react';
+import { GraduationCap, TrendingUp, MoveRight } from 'lucide-react';
 import { CITATIONS_PER_YEAR, LINKS } from '@/data/content';
 import { useLang } from '@/i18n/LanguageContext';
 
@@ -46,23 +46,30 @@ export default function Stats() {
         </div>
 
         <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-          <div className="flex items-center gap-2 text-white/60">
-            <TrendingUp className="h-4 w-4" aria-hidden />
-            <span className="text-xs font-semibold uppercase tracking-wider">
-              {t.stats.perYear}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-white/60">
+              <TrendingUp className="h-4 w-4" aria-hidden />
+              <span className="text-xs font-semibold uppercase tracking-wider">
+                {t.stats.perYear}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-white/60">
+              {CITATIONS_PER_YEAR[0].year}
+              <MoveRight className="h-4 w-4 text-ember-light" aria-hidden />
+              {CITATIONS_PER_YEAR[CITATIONS_PER_YEAR.length - 1].year}
             </span>
           </div>
           <div className="mt-6 flex items-end justify-between gap-2 sm:gap-3 h-40">
             {CITATIONS_PER_YEAR.map(({ year, count }) => (
               <div key={year} className="flex flex-1 flex-col items-center gap-2">
-                <span className="text-xs font-bold text-white/80">{count}</span>
+                <span className="text-sm font-extrabold text-white/85">{count}</span>
                 <div
                   className="w-full rounded-t-lg bg-gradient-to-t from-ember/60 to-ember transition-all duration-500 min-h-[4px]"
                   style={{ height: `${Math.max((count / MAX) * 100, 3)}%` }}
                   role="img"
                   aria-label={`${year}: ${count} ${t.stats.citationsOf}`}
                 />
-                <span className="text-[10px] sm:text-xs text-white/50">{year}</span>
+                <span className="text-xs font-semibold text-white/55 sm:text-sm">{year}</span>
               </div>
             ))}
           </div>

@@ -93,12 +93,23 @@ function TimelineSvg({
       role="img"
       aria-label={ariaLabel}
     >
+      <defs>
+        <linearGradient id="roadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          {years.map((yr, i) => (
+            <stop
+              key={yr.year}
+              offset={`${(i / (years.length - 1)) * 100}%`}
+              stopColor={yr.color}
+            />
+          ))}
+        </linearGradient>
+      </defs>
       <polygon points="84,58 74,74 94,74" fill="#B6252A" />
       <text
         x={84}
         y={48}
         textAnchor="middle"
-        style={{ fontSize: 12, fontWeight: 800, fill: '#B6252A' }}
+        style={{ fontSize: 13, fontWeight: 800, fill: '#B6252A' }}
       >
         {nowLabel}
       </text>
@@ -111,10 +122,33 @@ function TimelineSvg({
           width={xs[i + 1] - xs[i] - 60}
           height={12}
           rx={6}
-          fill={yr.color}
-          opacity={selected === yr.year || selected === years[i + 1].year ? 0.95 : 0.45}
+          fill="url(#roadGrad)"
+          opacity={selected === yr.year || selected === years[i + 1].year ? 0.95 : 0.5}
         />
       ))}
+
+      {/* garis alir beranimasi + mata panah arah waktu */}
+      <line
+        x1={xs[0]}
+        x2={xs[xs.length - 1]}
+        y1={y}
+        y2={y}
+        stroke="#FFFFFF"
+        strokeWidth={3}
+        opacity={0.85}
+        className="flow-line"
+      />
+      {years.slice(0, -1).map((_, i) => {
+        const mid = (xs[i] + xs[i + 1]) / 2;
+        return (
+          <polygon
+            key={`arr-${i}`}
+            points={`${mid + 10},${y} ${mid - 5},${y - 8} ${mid - 5},${y + 8}`}
+            fill="#FFFFFF"
+            opacity={0.9}
+          />
+        );
+      })}
 
       {years.map((yr, i) => {
         const x = xs[i];
@@ -130,7 +164,7 @@ function TimelineSvg({
               <circle
                 cx={x}
                 cy={y}
-                r={36}
+                r={39}
                 fill="none"
                 stroke={yr.color}
                 strokeWidth={2}
@@ -141,36 +175,36 @@ function TimelineSvg({
             <circle
               cx={x}
               cy={y}
-              r={28}
+              r={30}
               fill={active ? yr.color : '#FFFFFF'}
               stroke={yr.color}
               strokeWidth={5}
             />
             <text
               x={x}
-              y={y + 5}
+              y={y + 6}
               textAnchor="middle"
               style={{
-                fontSize: 15,
+                fontSize: 17,
                 fontWeight: 800,
-                fill: active ? '#FFFFFF' : '#2D2020',
+                fill: active ? '#FFFFFF' : '#2E0D15',
               }}
             >
               {yr.year}
             </text>
             <text
               x={x}
-              y={y + 52}
+              y={y + 56}
               textAnchor="middle"
-              style={{ fontSize: 13, fontWeight: 700, fill: yr.color }}
+              style={{ fontSize: 15, fontWeight: 700, fill: yr.color }}
             >
               {yr.short}
             </text>
             <text
               x={x}
-              y={y + 70}
+              y={y + 75}
               textAnchor="middle"
-              style={{ fontSize: 11, fontWeight: 600, fill: '#735C59' }}
+              style={{ fontSize: 12.5, fontWeight: 600, fill: '#6E5753' }}
             >
               {yr.year === 2026 ? runningLabel : targetLabel}
             </text>

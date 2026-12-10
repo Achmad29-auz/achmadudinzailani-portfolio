@@ -29,7 +29,7 @@ const id = {
     titlePost: 'bukan menggantikan manusia.',
     introBefore: 'Saya',
     introAfter:
-      ', dosen Telkom University Jakarta dan Ketua KK Insight. Riset saya berfokus pada Human-Centered AI, HCI, Machine Learning, dan Software Engineering untuk layanan publik, pendidikan, dan kesehatan mental—dengan kolaborasi riset Universiti Malaysia Sabah.',
+      ', dosen Telkom University Jakarta dan Ketua KK Insight. Fokus riset: Human-Centered AI, HCI, ML & Software Engineering untuk layanan publik, pendidikan, dan kesehatan mental — bersama Universiti Malaysia Sabah.',
     ctaResearch: 'Lihat Riset',
     ctaContact: 'Hubungi',
     role: 'Ketua KK Insight · Dosen S1 Teknologi Informasi',
@@ -42,7 +42,7 @@ const id = {
     p2before: 'Fokus riset saya berada di persimpangan',
     p2bold: 'Software Engineering, Data Mining, Machine Learning, dan Human-Computer Interaction (HCI)',
     p2after:
-      '. Saya percaya teknologi—khususnya kecerdasan buatan—harus dirancang bersama manusia, transparansi, dan dapat dipertanggungjawabkan, terutama ketika digunakan untuk layanan publik, pendidikan, dan kesehatan mental.',
+      '. Teknologi — terutama AI — harus dirancang bersama manusia: transparan dan bertanggung jawab, khususnya untuk layanan publik, pendidikan, dan kesehatan mental.',
     p3before: 'Saat ini saya menjabat sebagai Ketua Kelompok Keahlian (KK)',
     p3mid: '— Integrated System Intelligence and Human Oriented Technologies — serta aktif di ekosistem',
     p3mid2: '(AI Learning For Optimization), Center of Excellence Telkom University. Riset terbaru saya berkolaborasi dengan',
@@ -409,7 +409,7 @@ const en: Dict = {
     titlePost: ' — not replaces them.',
     introBefore: "I'm",
     introAfter:
-      ', a lecturer at Telkom University Jakarta and Chair of KK Insight. My research focuses on Human-Centered AI, HCI, Machine Learning, and Software Engineering for public services, education, and mental health — in research collaboration with Universiti Malaysia Sabah.',
+      ', lecturer at Telkom University Jakarta and Chair of KK Insight. Research focus: Human-Centered AI, HCI, ML & Software Engineering for public services, education, and mental health — with Universiti Malaysia Sabah.',
     ctaResearch: 'Explore Research',
     ctaContact: 'Contact Me',
     role: 'Chair of KK Insight · Lecturer, S1 Information Technology',
@@ -422,7 +422,7 @@ const en: Dict = {
     p2before: 'My research sits at the intersection of',
     p2bold: 'Software Engineering, Data Mining, Machine Learning, and Human-Computer Interaction (HCI)',
     p2after:
-      '. I believe technology — artificial intelligence in particular — must be designed with people, transparently, and accountably, especially when used for public services, education, and mental health.',
+      '. Technology — AI in particular — must be designed with people: transparent and accountable, especially for public services, education, and mental health.',
     p3before: 'I currently chair the Expertise Group (KK)',
     p3mid: '— Integrated System Intelligence and Human Oriented Technologies — and I am active in the',
     p3mid2: '(AI Learning For Optimization), a Center of Excellence at Telkom University. My recent research collaborates with',
@@ -787,7 +787,7 @@ const ms: Dict = {
     titlePost: ' — bukan menggantikan manusia.',
     introBefore: 'Saya',
     introAfter:
-      ', pensyarah di Telkom University Jakarta dan Pengerusi KK Insight. Penyelidikan saya menumpukan pada Human-Centered AI, HCI, Pembelajaran Mesin dan Kejuruteraan Perisian untuk perkhidmatan awam, pendidikan dan kesihatan mental — dengan kerjasama penyelidikan Universiti Malaysia Sabah.',
+      ', pensyarah di Telkom University Jakarta dan Pengerusi KK Insight. Tumpuan penyelidikan: Human-Centered AI, HCI, ML & Kejuruteraan Perisian untuk perkhidmatan awam, pendidikan dan kesihatan mental — bersama Universiti Malaysia Sabah.',
     ctaResearch: 'Terokai Penyelidikan',
     ctaContact: 'Hubungi Saya',
     role: 'Pengerusi KK Insight · Pensyarah S1 Teknologi Maklumat',
@@ -800,7 +800,7 @@ const ms: Dict = {
     p2before: 'Tumpuan penyelidikan saya berada di persimpangan',
     p2bold: 'Kejuruteraan Perisian, Perlombongan Data, Pembelajaran Mesin dan Interaksi Komputer-Manusia (HCI)',
     p2after:
-      '. Saya percaya teknologi — khususnya kecerdasan buatan — mesti direka bentuk bersama manusia, secara telus dan bertanggungjawab, terutamanya apabila digunakan untuk perkhidmatan awam, pendidikan dan kesihatan mental.',
+      '. Teknologi — terutamanya AI — mesti direka bentuk bersama manusia: telus dan bertanggungjawab, khususnya untuk perkhidmatan awam, pendidikan dan kesihatan mental.',
     p3before: 'Pada masa ini saya mempengerusikan Kumpulan Kepakaran (KK)',
     p3mid: '— Integrated System Intelligence and Human Oriented Technologies — serta aktif dalam ekosistem',
     p3mid2: '(AI Learning For Optimization), Pusat Kecemerlangan Telkom University. Penyelidikan terkini saya berkolaborasi dengan',

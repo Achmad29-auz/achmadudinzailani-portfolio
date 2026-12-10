@@ -395,7 +395,7 @@ export const ALIGNMENT_LAYERS: AlignmentLayer[] = [
   {
     level: 'Nasional',
     title: 'RPJMN 2025–2029 & Peta Jalan Riset 2026–2045',
-    desc: 'PN2 kemandirian via ekonomi digital · PN3 lapangan kerja berkualitas & kewirausahaan · PN4 SDM, sains-teknologi, pendidikan, kesehatan. Layanan publik digital harus cepat–tepat–terjangkau serta transparan–inklusif–efisien; Stranas KA memprioritaskan reformasi birokrasi, kesehatan, dan pendidikan-riset (UMKM: pendukung). Peta Jalan Riset 2026–2045 Fase 1 (2026–2029) saat ini berstatus konsultasi publik.',
+    desc: 'PN2 kemandirian ekonomi digital · PN3 kerja layak & kewirausahaan · PN4 SDM, sains-teknologi, pendidikan, kesehatan. Layanan publik digital: cepat–tepat–terjangkau, transparan–inklusif–efisien. Stranas KA: reformasi birokrasi, kesehatan, pendidikan-riset (UMKM: pendukung). Peta Jalan Riset 2026–2045 Fase 1 masih konsultasi publik.',
     sourceLabel: 'BRIN — Peta Jalan Riset Nasional 2026',
     sourceUrl:
       'https://brin.go.id/press-release/127909/brin-ministry-of-higher-education-science-and-technology-open-public-consultation-on-the-2026-edition-of-the-national-strategic-research-roadmap-and-agenda',
@@ -527,7 +527,7 @@ export const ROADMAP_KPIS: RoadmapKpi[] = [
   {
     pillar: 'produk',
     indicator: 'Mitra aktif memakai produk',
-    measure: 'Jumlah mitra/pengguna aktif ≥ ambang pakai & bertahan ≥3 bulan — target roadmap pribadi: 1.000 pengguna (2026), 20 mitra (2027), 2.000 pengguna SahabatTenang (2028); untuk SahabatTenang: % selesai modul + kasus berisiko dirujuk (log teranonimkan)',
+    measure: 'Mitra/pengguna aktif ≥ ambang, bertahan ≥3 bulan (target pribadi: 1.000 pengguna ’26, 20 mitra ’27, 2.000 pengguna SahabatTenang ’28) + rujukan aman terlog',
     evidence: 'Log platform + konfirmasi mitra · SINTA Abdimas',
   },
   {
