@@ -114,13 +114,6 @@ const GROUPS: Group[] = [
     accent: 'bg-violet-50 text-violet-700 border-violet-200',
     items: [
       {
-        title: 'SINTA-AI di ICANDIT & FutureTech EXPO 2025',
-        meta: '2025 · USTI Pekanbaru · Penyelenggara: INTI International University (Malaysia)',
-        note: 'Karya “SINTA-AI (Sistem Intelejen Talenta Adaptif)” dipresentasikan/dipamerkan; tim: Achmad Udin Zailani, Haddad, dkk.',
-        href: 'https://inticonferences.newinti.edu.my/conferences-2025/icandit2025',
-        source: 'ICANDIT 2025',
-      },
-      {
         title: 'Makalah ICICyTA 2025 — Facial Expression Classification for Bipolar Disorder Indication',
         meta: '2025 · Telkom University, Yogyakarta',
         note: 'Rahma Wafii Azahra, Achmad Udin Zailani, Deny Haryadi — dipresentasikan pada International Conference on Intelligent Cybernetics Technology & Applications.',
