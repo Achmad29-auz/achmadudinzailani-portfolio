@@ -30,11 +30,11 @@ import {
 } from '@/lib/engine';
 import {
   saveSubmission,
-  exportSubmissions,
   buildShareText,
   listSubmissions,
   supabaseEnabled,
 } from '@/lib/storage';
+import { exportSubmissionsDocx, exportSubmissionsPdf } from '@/lib/exportDoc';
 import { llmEnabled, proposeTitles } from '@/lib/llm';
 import { Gauge, Radar, BarRow } from '@/components/charts';
 
@@ -78,6 +78,7 @@ export default function Pembimbingan() {
   const [llmBusy, setLlmBusy] = useState(false);
   const [llmTitles, setLlmTitles] = useState<string[] | null>(null);
   const [saveState, setSaveState] = useState<string | null>(null);
+  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
   const grouped = useMemo(() => {
@@ -181,9 +182,20 @@ export default function Pembimbingan() {
     );
   };
 
-  const unduhSemua = async () => {
+  const unduhDokumen = async (format: 'pdf' | 'docx') => {
     const items = await listSubmissions();
-    exportSubmissions(items);
+    if (items.length === 0) {
+      setDownloadMsg(
+        'Belum ada data tersimpan untuk diunduh. Kirim draf terlebih dahulu.',
+      );
+      return;
+    }
+    if (format === 'pdf') exportSubmissionsPdf(items);
+    else exportSubmissionsDocx(items);
+    setDownloadMsg(
+      `${format === 'pdf' ? 'PDF' : 'DOCX'} (${items.length} draf) mulai diunduh.`,
+    );
+    window.setTimeout(() => setDownloadMsg(null), 4000);
   };
 
   const dimensi = analysis?.dimensions ?? [];
@@ -811,12 +823,27 @@ export default function Pembimbingan() {
                 </button>
                 <button
                   type="button"
-                  onClick={unduhSemua}
+                  onClick={() => unduhDokumen('pdf')}
+                  title="Unduh semua draf tersimpan sebagai PDF"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden />
+                  Unduh PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => unduhDokumen('docx')}
+                  title="Unduh semua draf tersimpan sebagai DOCX (Word)"
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden />
-                  Unduh data tersimpan
+                  Unduh DOCX
                 </button>
+                {downloadMsg && (
+                  <span className="w-full text-[11px] font-medium text-emerald-300">
+                    {downloadMsg}
+                  </span>
+                )}
                 <span className="ml-auto font-mono text-[10px] text-white/40">
                   {supabaseEnabled ? 'server aktif' : 'penyimpanan lokal'}
                 </span>

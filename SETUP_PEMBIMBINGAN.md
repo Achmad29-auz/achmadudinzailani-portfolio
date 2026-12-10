@@ -93,7 +93,8 @@ tiga usulan dari mesin lokal tetap ditampilkan — tidak ada tampilan rusak.
 | `src/data/expertise.ts` | Ontologi 3 arah riset + kata kunci berbobot |
 | `src/data/dataSources.ts` | Registri sumber data (semua link diuji 10 Des 2026) |
 | `src/lib/engine.ts` | Mesin analisis lokal: 5 dimensi, skor, judul, sumber |
-| `src/lib/storage.ts` | Simpan ke Supabase, jatuh ke localStorage, ekspor JSON |
+| `src/lib/storage.ts` | Simpan ke Supabase, jatuh ke localStorage |
+| `src/lib/exportDoc.ts` | Ekspor semua draf tersimpan sebagai PDF / DOCX (tanpa pustaka tambahan) |
 | `src/lib/llm.ts` | Pemanggilan Edge Function (opsional, lazy-load) |
 | `src/components/charts.tsx` | Gauge, radar, bar — SVG murni, tanpa pustaka grafik |
 | `src/components/Pembimbingan.tsx` | Formulir + dashboard hasil |
