@@ -38,7 +38,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          <nav className="hidden min-[1184px]:flex items-center gap-3">
+          <nav className="hidden min-[1184px]:flex items-center gap-2">
             {NAV_ITEMS.map((item) => (
               <a key={item.href} href={item.href} className={linkCls}>
                 {item.label}

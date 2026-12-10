@@ -33,6 +33,7 @@ export const CITATIONS_PER_YEAR = [
 export const NAV_ITEMS = [
   { label: 'Tentang', href: '#tentang' },
   { label: 'Riset', href: '#riset' },
+  { label: 'Roadmap', href: '#roadmap' },
   { label: 'Publikasi', href: '#publikasi' },
   { label: 'Pengajaran', href: '#pengajaran' },
   { label: 'Pembimbingan', href: '#pembimbingan' },
