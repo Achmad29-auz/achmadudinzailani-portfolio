@@ -73,10 +73,11 @@ supabase secrets set LLM_API_KEY=<kunci-gratuit-Groq>
 
 - Kunci model **hanya** disimpan di Supabase sebagai secret — tidak pernah
   masuk ke bundel statis situs.
-- Endpoint default OpenAI-compatible; ganti bila memakai provider lain:
+- Endpoint & model default sudah Groq (gratis): `https://api.groq.com/openai/v1/chat/completions`
+  dan `llama-3.3-70b-versatile`. Untuk provider lain, ganti dengan:
 
 ```powershell
-supabase secrets set LLM_API_URL=https://api.groq.com/openai/v1/chat/completions LLM_MODEL=llama-3.3-70b-versatile
+supabase secrets set LLM_API_URL=https://api.openai.com/v1/chat/completions LLM_MODEL=gpt-4o-mini
 ```
 
 Setelah aktif, tombol **"Perhalus dengan model bahasa besar"** muncul di
