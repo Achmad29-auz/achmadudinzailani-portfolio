@@ -17,7 +17,7 @@ const VIDEO_META: VideoMeta[] = [
     thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
   },
   {
-    duration: '0:57',
+    duration: '7:08',
     src: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat.mp4`,
     thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`,
   },
@@ -75,6 +75,12 @@ export default function YouTube() {
                       className="absolute inset-0 h-full w-full object-cover"
                     >
                       <source src={v.src} type="video/mp4" />
+                      <track
+                        kind="subtitles"
+                        src={`${import.meta.env.BASE_URL}videos/umkm-ai-hemat.vtt`}
+                        srcLang="id"
+                        label="Bahasa Indonesia"
+                      />
                       {v.title}
                     </video>
                   ) : (
