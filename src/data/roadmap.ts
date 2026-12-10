@@ -362,6 +362,211 @@ export const TREND_SOURCES: TrendSource[] = [
   },
 ];
 
+/**
+ * Penyelarasan berlapis: Dunia → Nasional → Telkom University →
+ * Direktorat Kampus Jakarta / KK Insight → Pribadi.
+ * Semua URL diverifikasi dapat diakses 10 Des 2026 (fetch langsung).
+ */
+export interface AlignmentLayer {
+  level: string;
+  title: string;
+  desc: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  color: string;
+}
+
+export const ALIGNMENT_LAYERS: AlignmentLayer[] = [
+  {
+    level: 'Dunia',
+    title: 'Tren & standar global',
+    desc: 'WEF: keterampilan AI tumbuh tercepat menuju 2030. UNESCO: GenAI pendidikan harus human-centred & inklusif. NIST AI RMF: Govern–Map–Measure–Manage. WHO 2026: wellbeing wajib co-design klinisi.',
+    sourceLabel: 'WEF Future of Jobs 2025 (PDF)',
+    sourceUrl: 'https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf',
+    color: '#33526B',
+  },
+  {
+    level: 'Nasional',
+    title: 'RPJMN 2025–2029 & Peta Jalan Riset 2026–2045',
+    desc: 'PN2 kemandirian via ekonomi digital · PN3 lapangan kerja berkualitas & kewirausahaan · PN4 SDM, sains-teknologi, pendidikan, kesehatan. Layanan publik digital harus cepat–tepat–terjangkau serta transparan–inklusif–efisien; Stranas KA memprioritaskan reformasi birokrasi, kesehatan, dan pendidikan-riset (UMKM: pendukung). Peta Jalan Riset 2026–2045 Fase 1 (2026–2029) saat ini berstatus konsultasi publik.',
+    sourceLabel: 'BRIN — Peta Jalan Riset Nasional 2026',
+    sourceUrl:
+      'https://brin.go.id/press-release/127909/brin-ministry-of-higher-education-science-and-technology-open-public-consultation-on-the-2026-edition-of-the-national-strategic-research-roadmap-and-agenda',
+    color: '#0F766E',
+  },
+  {
+    level: 'Telkom University',
+    title: 'Renstra 2024–2028 — National Excellence berbasis SAFE AI',
+    desc: 'Visi 2028: National Excellence Entrepreneurial University berbasis SAFE AI yang berkontribusi pada SDG. Milestone: 2026 innovation excellence → 2027 partnership excellence → 2028 national excellence.',
+    sourceLabel: 'Visi, Misi & Tujuan Telkom University',
+    sourceUrl: 'https://telkomuniversity.ac.id/en/vision-mission-and-goal/',
+    color: '#C8102E',
+  },
+  {
+    level: 'Kampus Jakarta',
+    title: 'Direktorat Kampus Jakarta — rumah KK Insight',
+    desc: 'Kampus Jakarta menjalankan visi & misi Telkom University yang sama (SAFE AI 2028, kontribusi SDG) dan menjadi rumah bagi KK Insight serta program S1 Teknologi Informasi.',
+    sourceLabel: 'Visi & Misi Telkom University Jakarta',
+    sourceUrl:
+      'https://jakarta.telkomuniversity.ac.id/visi-misi-dan-tujuan-telkom-university-jakarta/',
+    color: '#B45F3C',
+  },
+  {
+    level: 'KK Insight',
+    title: 'Roadmap Penelitian & Abdimas 2026–2030',
+    desc: 'Visi: inovasi digital yang cerdas, aman, berpusat pada manusia. Roadmap KK Insight berlandaskan SAFE AI (Sustainable · Accountable · Fair · Explainable) & prioritas riset nasional; abdimas berfokus SDG dan pemberdayaan masyarakat digital.',
+    sourceLabel: 'KK Insight — Telkom University Jakarta',
+    sourceUrl: 'https://kk-insight-jkt.telkomuniversity.ac.id/',
+    color: '#6D28D9',
+  },
+  {
+    level: 'Pribadi',
+    title: 'Achmad Udin Zailani — Ketua KK Insight',
+    desc: 'Roadmap pribadi ini adalah turunan yang terukur dari lapis di atasnya: tiga arah riset, proyek TanyaKampus–SahabatTenang–UMKM Co-Pilot, platform Pembimbingan, dan tim Agent AI human-in-the-loop.',
+    sourceLabel: 'Tiga arah riset (section Riset)',
+    sourceUrl: '#riset',
+    color: '#2D2020',
+  },
+];
+
+/** Pemetaan ke target SDG resmi (sdgs.un.org). Warna = warna resmi SDG. */
+export interface SdgGoal {
+  goal: number;
+  name: string;
+  color: string;
+  targets: { code: string; label: string }[];
+  contribution: string;
+}
+
+export const SDG_GOALS: SdgGoal[] = [
+  {
+    goal: 3,
+    name: 'Good Health & Well-Being',
+    color: '#4C9F38',
+    targets: [{ code: '3.4', label: 'Kesehatan mental & kesejahteraan dipromosikan' }],
+    contribution: 'Kontribusi lokal terukur (indikator global 3.4.1/3.4.2 tetap level negara): perubahan skor kesejahteraan pra–pasca & rujukan aman SahabatTenang, co-design klinisi — bukan diagnosis.',
+  },
+  {
+    goal: 4,
+    name: 'Quality Education',
+    color: '#C5192D',
+    targets: [
+      { code: '4.3', label: 'Akses setara ke pendidikan tersier berkualitas' },
+      { code: '4.4', label: 'Keterampilan relevan kerja & kewirausahaan (indikator 4.4.1: keterampilan TIK)' },
+      { code: '4.7', label: 'Keterampilan pembangunan berkelanjutan dalam kurikulum' },
+    ],
+    contribution: 'FR-OBE, rubrik Pembimbingan, dan literasi AI mahasiswa–dosen–UMKM.',
+  },
+  {
+    goal: 8,
+    name: 'Decent Work & Economic Growth',
+    color: '#A21942',
+    targets: [{ code: '8.3', label: 'UMKM tumbuh & formal melalui kewirausahaan dan inovasi' }],
+    contribution: 'Proksi lokal 8.3: UMKM mitra yang aktif memakai alat AI dan bertahan ≥3 bulan (indikator global 8.3.1 adalah proporsi kerja informal).',
+  },
+  {
+    goal: 9,
+    name: 'Industry, Innovation & Infrastructure',
+    color: '#FD6925',
+    targets: [
+      { code: '9.5', label: 'Riset ilmiah & inovasi ditingkatkan (kontribusi ekosistem)' },
+    ],
+    contribution: 'RAG teraudit, SmartBell IoT, dan Smart Weather Station (IPRG UMT) sebagai kontribusi ekosistem inovasi — bukan klaim mengubah belanja R&D nasional (9.5.1).',
+  },
+  {
+    goal: 16,
+    name: 'Peace, Justice & Strong Institutions',
+    color: '#00689D',
+    targets: [{ code: '16.6', label: 'Lembaga efektif, akuntabel & transparan' }],
+    contribution: 'Jangkar terbersih untuk RAG layanan: kepuasan pengguna pasca-layanan (16.6.2 lokal), jawaban bersitasi, dan layanan cepat–tepat–terjangkau.',
+  },
+  {
+    goal: 17,
+    name: 'Partnerships for the Goals',
+    color: '#19486A',
+    targets: [
+      { code: '17.16', label: 'Kemitraan multi-pemangku kepentingan yang efektif' },
+      { code: '17.17', label: 'Kemitraan publik–swasta yang mendorong inovasi' },
+    ],
+    contribution: 'Proksi lokal 17.16: kemitraan aktif UMS/UMT/KK Insight/industri yang menghasilkan deliverable bersama (MoU tanpa deliverable tidak dihitung).',
+  },
+];
+
+/**
+ * KPI terukur per pilar. Ambang target numerik ditetapkan saat tinjauan
+ * tahunan pertama (2027) bersama Achmad Udin Zailani — di sini definisi
+ * indikator, cara ukur, dan sumber buktinya yang dikunci.
+ */
+export interface RoadmapKpi {
+  pillar: RoadmapPillarId;
+  indicator: string;
+  measure: string;
+  evidence: string;
+}
+
+export const ROADMAP_KPIS: RoadmapKpi[] = [
+  {
+    pillar: 'riset',
+    indicator: 'Keterlacakan jawaban RAG',
+    measure: '% benar jawaban bersitasi pada benchmark uji terkunci berversi (retrieval & groundedness terpisah, n & rubric tercatat)',
+    evidence: 'Laporan evaluasi bertanggal + versi dataset/model (2027 dst.)',
+  },
+  {
+    pillar: 'riset',
+    indicator: 'Luaran riset terverifikasi',
+    measure: 'Jumlah artikel/prosiding terindeks',
+    evidence: 'DOI · SINTA · Scopus · Google Scholar',
+  },
+  {
+    pillar: 'produk',
+    indicator: 'Mitra aktif memakai produk',
+    measure: 'Jumlah mitra (unit layanan/UMKM/sekolah) aktif ≥ ambang pakai & bertahan ≥3 bulan; untuk SahabatTenang: % peserta selesai modul + kasus berisiko dirujuk (log teranonimkan)',
+    evidence: 'Log platform + konfirmasi mitra · SINTA Abdimas',
+  },
+  {
+    pillar: 'produk',
+    indicator: 'Teknologi terpasang & beroperasi',
+    measure: 'Jumlah instalasi (IoT, dashboard, asisten) yang beroperasi terverifikasi',
+    evidence: 'Dokumentasi penerapan · laporan abdimas',
+  },
+  {
+    pillar: 'didik',
+    indicator: 'Mahasiswa terlayani tepat waktu',
+    measure: 'Jumlah mahasiswa menyelesaikan milestone bimbingan sesuai jadwal (definisi “tepat waktu” = kalender akademik) + median skor selaras cohort (agregat)',
+    evidence: 'Log platform Pembimbingan (agregat, tanpa data pribadi)',
+  },
+  {
+    pillar: 'didik',
+    indicator: 'Keterampilan TIK peserta naik',
+    measure: '% peserta mencapai kriteria keterampilan TIK/AI pada uji pra–pasca, disagregasi gender/disabilitas/wilayah (selaras 4.4.1 & 4.5.1 lokal)',
+    evidence: 'Hasil asesmen modul literasi AI',
+  },
+  {
+    pillar: 'kolab',
+    indicator: 'Kemitraan aktif dengan deliverable selesai',
+    measure: 'Jumlah kemitraan dengan deliverable bersama selesai dalam tahun berjalan (MoU tanpa deliverable tidak dihitung)',
+    evidence: 'Publikasi/produk/layanan bersama · berita resmi institusi',
+  },
+  {
+    pillar: 'kolab',
+    indicator: 'Pendanaan kolaborasi eksternal terkelola',
+    measure: 'Nilai (Rp/tahun) & jumlah hibah/kerja sama eksternal terdanai untuk riset–abdimas bersama',
+    evidence: 'Kontrak hibah/berita acara · SINTA',
+  },
+  {
+    pillar: 'platform',
+    indicator: 'Klaim situs terverifikasi',
+    measure: '% tautan & angka kunci lulus audit A-05 (resolve + konsisten)',
+    evidence: 'Log audit AgentTeam · cek berkala',
+  },
+  {
+    pillar: 'platform',
+    indicator: 'Kepuasan pengguna pasca-layanan',
+    measure: '% pengguna puas + skor kepuasan Pembimbingan/layanan kampus, wajib laporkan n & response rate (proksi lokal 16.6.2)',
+    evidence: 'Survei pasca-layanan berkala',
+  },
+];
+
 /** Prasyarat & pagar pengaman yang dijaga di semua fase. */
 export const ROADMAP_GUARDRAILS = [
   {

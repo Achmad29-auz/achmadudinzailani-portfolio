@@ -13,11 +13,21 @@ import {
   UserCheck,
   RefreshCw,
   Map,
+  Globe,
+  Landmark,
+  Building2,
+  MapPin,
+  Compass,
+  Layers,
+  Gauge,
 } from 'lucide-react';
 import {
   ROADMAP,
   ROADMAP_PILLARS,
   ROADMAP_GUARDRAILS,
+  ROADMAP_KPIS,
+  ALIGNMENT_LAYERS,
+  SDG_GOALS,
   TREND_SOURCES,
   PILLAR_BY_ID,
   STATE_LABEL,
@@ -46,6 +56,8 @@ const STATE_DOT: Record<MilestoneState, string> = {
 };
 
 const GUARDRAIL_ICONS = [BadgeCheck, HeartHandshake, UserCheck, RefreshCw];
+
+const LAYER_ICONS = [Globe, Landmark, Building2, MapPin, Compass, UserCheck];
 
 function TimelineSvg({
   selected,
@@ -347,6 +359,156 @@ export default function Roadmap() {
               </ul>
             </article>
           ))}
+        </div>
+
+        {/* ── Penyelarasan berlapis ────────────────────────────── */}
+        <h3 className="mt-14 flex items-center gap-2 text-lg font-bold text-navy">
+          <Layers className="h-5 w-5 text-brand" aria-hidden />
+          Penyelarasan berlapis — dari dunia hingga pribadi
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
+          Roadmap pribadi ini diturunkan berjenjang: tren dunia dan standar
+          global → prioritas nasional Indonesia → Renstra Telkom University →
+          Direktorat Kampus Jakarta → KK Insight → karya Achmad Udin Zailani.
+          Setiap lapis menaut ke sumber resminya.
+        </p>
+        <div className="mt-5 space-y-3">
+          {ALIGNMENT_LAYERS.map((layer, i) => {
+            const Icon = LAYER_ICONS[i] ?? Compass;
+            const external = layer.sourceUrl.startsWith('http');
+            return (
+              <div
+                key={layer.level}
+                className="flex flex-col gap-2 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5"
+                style={{
+                  marginLeft: `${i * 14}px`,
+                  borderLeft: `5px solid ${layer.color}`,
+                }}
+              >
+                <span
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white"
+                  style={{ backgroundColor: layer.color }}
+                >
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-navy-muted">
+                    {layer.level}
+                  </p>
+                  <p className="text-sm font-bold text-navy">{layer.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-navy-muted">
+                    {layer.desc}
+                  </p>
+                </div>
+                <a
+                  href={layer.sourceUrl}
+                  {...(external
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {})}
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-strong px-3 py-1.5 text-[11px] font-bold text-brand transition hover:bg-brand/10 sm:self-center"
+                >
+                  {layer.sourceLabel}
+                  {external && <ExternalLink className="h-3 w-3" aria-hidden />}
+                  <span className="sr-only">· diverifikasi 10 Des 2026</span>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Pemetaan SDG ─────────────────────────────────────── */}
+        <h3 className="mt-12 flex items-center gap-2 text-lg font-bold text-navy">
+          <Target className="h-5 w-5 text-brand" aria-hidden />
+          Terhubung ke SDG — target resmi PBB yang terukur
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
+          Enam goal yang benar-benar disentuh karya di situs ini, dirinci ke
+          target resminya (sumber: sdgs.un.org). Warna kotak = warna resmi SDG.
+          Indikator global SDG adalah level negara — klaim di sini selalu{' '}
+          <strong className="text-navy">proksi lokal yang terukur</strong>,
+          bukan perubahan angka nasional.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SDG_GOALS.map((g) => (
+            <article
+              key={g.goal}
+              className="flex gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+            >
+              <span
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white"
+                style={{ backgroundColor: g.color }}
+                aria-hidden
+              >
+                {g.goal}
+              </span>
+              <div className="min-w-0">
+                <h4 className="text-sm font-bold leading-snug text-navy">
+                  SDG {g.goal} — {g.name}
+                </h4>
+                <ul className="mt-2 space-y-1">
+                  {g.targets.map((t) => (
+                    <li key={t.code} className="text-[11px] leading-snug text-navy-muted">
+                      <span className="font-mono font-bold text-navy">{t.code}</span>{' '}
+                      {t.label}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 border-t border-gray-100 pt-2 text-[11px] leading-relaxed text-navy">
+                  {g.contribution}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* ── KPI terukur ──────────────────────────────────────── */}
+        <h3 className="mt-12 flex items-center gap-2 text-lg font-bold text-navy">
+          <Gauge className="h-5 w-5 text-brand" aria-hidden />
+          Goal yang terukur — indikator, cara ukur, dan bukti
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
+          Ambang angka target ditetapkan pada tinjauan tahunan pertama (2027)
+          bersama Achmad Udin Zailani; yang dikunci sekarang adalah definisi
+          indikator dan sumber buktinya agar pencapaiannya dapat diaudit —
+          bukan sekadar klaim.
+        </p>
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full min-w-[680px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-100 bg-surface-strong text-[11px] uppercase tracking-wider text-navy-muted">
+                <th className="px-4 py-3 font-bold">Pilar</th>
+                <th className="px-4 py-3 font-bold">Indikator terukur</th>
+                <th className="px-4 py-3 font-bold">Cara ukur</th>
+                <th className="px-4 py-3 font-bold">Sumber bukti</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {ROADMAP_KPIS.map((k) => {
+                const pillar = PILLAR_BY_ID[k.pillar];
+                return (
+                  <tr key={k.indicator} className="align-top">
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-navy">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: pillar.color }}
+                          aria-hidden
+                        />
+                        {pillar.label}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-bold text-navy">{k.indicator}</td>
+                    <td className="px-4 py-3 leading-relaxed text-navy-muted">
+                      {k.measure}
+                    </td>
+                    <td className="px-4 py-3 leading-relaxed text-navy-muted">
+                      {k.evidence}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
 
         {/* ── Pagar pengaman ───────────────────────────────────── */}
