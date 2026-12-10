@@ -1,4 +1,4 @@
-import { Cpu, GraduationCap, Users, Handshake } from 'lucide-react';
+import { Cpu, GraduationCap, Users, Handshake, ArrowRight } from 'lucide-react';
 
 const TOPICS = [
   'Machine Learning',
@@ -74,6 +74,17 @@ export default function Teaching() {
                 </li>
               ))}
             </ul>
+            <a
+              href="#pembimbingan"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand transition hover:gap-2.5"
+            >
+              Buka platform pendampingan proposal
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+            <p className="mt-2 text-xs leading-relaxed text-navy-muted">
+              Kirim draf TA atau PKM, lalu lihat sejalan mana dengan arah riset
+              — lengkap dengan judul alternatif dan sumber data valid.
+            </p>
           </div>
         </div>
 

@@ -14,7 +14,7 @@ export default function Navbar() {
   }, []);
 
   const linkCls =
-    'text-sm font-medium text-navy-muted hover:text-brand transition-colors whitespace-nowrap';
+    'text-[13px] font-medium text-navy-muted hover:text-brand transition-colors whitespace-nowrap';
 
   return (
     <header
@@ -38,7 +38,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          <nav className="hidden min-[1184px]:flex items-center gap-4">
+          <nav className="hidden min-[1184px]:flex items-center gap-3">
             {NAV_ITEMS.map((item) => (
               <a key={item.href} href={item.href} className={linkCls}>
                 {item.label}
@@ -46,7 +46,7 @@ export default function Navbar() {
             ))}
             <a
               href="#kontak"
-              className="ml-2 inline-flex items-center gap-2 rounded-full bg-ember px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ember-light"
+              className="ml-1 inline-flex items-center gap-2 rounded-full bg-ember px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ember-light"
             >
               <Handshake className="h-4 w-4" aria-hidden />
               Ajak Kolaborasi

@@ -5,6 +5,7 @@ import Stats from '@/components/Stats';
 import Research from '@/components/Research';
 import Publications from '@/components/Publications';
 import Teaching from '@/components/Teaching';
+import Pembimbingan from '@/components/Pembimbingan';
 import Impact from '@/components/Impact';
 import Recognition from '@/components/Recognition';
 import WeF from '@/components/WeF';
@@ -24,6 +25,7 @@ function App() {
         <Research />
         <Publications />
         <Teaching />
+        <Pembimbingan />
         <Impact />
         <Recognition />
         <WeF />
