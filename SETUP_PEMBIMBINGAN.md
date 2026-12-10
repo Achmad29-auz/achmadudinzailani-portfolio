@@ -36,17 +36,17 @@ Hasil: tabel `proposal_submissions` + indeks + dua policy RLS
 
 ### B3. Isi variabel lingkungan
 
-Salin [`.env.example`](.env.example) menjadi `.env` lalu isi:
+Karena publishable key bersifat publik by design (Supabase: "safe to use in a browser" bila RLS diaktifkan), nilai sudah ter-commit ke file `.env` di repo root:
+
+`.env` berisi:
 
 ```
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+VITE_SUPABASE_URL=https://zndmhnrzsbceoweoizmd.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_I7g-CsUUGboTobDLZvr30w_nsM5Prsb
 ```
 
-`.env` sudah masuk `.gitignore` — tidak akan ikut ter-commit.
-Untuk deploy ke GitHub Pages, tambahkan kedua nilai itu sebagai
-**Repository secret** (Settings → Secrets and variables → Actions) dan
-pastikan workflow membacanya saat build.
+Vite otomatis membaca `.env` saat `npm run build`, jadi workflow GitHub Pages otomatis memuatnya.
+Jika nanti project Supabase berubah, cukup edit `.env` lalu commit + deploy.
 
 ### B4. Verifikasi
 
