@@ -17,7 +17,8 @@ const VIDEO_META: VideoMeta[] = [
     thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
   },
   {
-    duration: '',
+    duration: '6:32',
+    href: 'https://www.youtube.com/watch?v=QsMEf5Y9I5w',
     thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`,
   },
   { duration: '' },
