@@ -12,7 +12,6 @@ import {
   HeartHandshake,
   UserCheck,
   RefreshCw,
-  Map,
   Globe,
   Landmark,
   Building2,
@@ -55,12 +54,6 @@ const STATE_CLS: Record<MilestoneState, string> = {
   sudah: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   berjalan: 'bg-amber-50 text-amber-700 border-amber-200',
   target: 'bg-gray-100 text-navy-muted border-gray-200',
-};
-
-const STATE_DOT: Record<MilestoneState, string> = {
-  sudah: '#059669',
-  berjalan: '#D97706',
-  target: '#9CA3AF',
 };
 
 const GUARDRAIL_ICONS = [BadgeCheck, HeartHandshake, UserCheck, RefreshCw];
@@ -436,49 +429,6 @@ export default function Roadmap() {
               </span>
             ))}
           </div>
-        </div>
-
-        <h3 className="mt-14 flex items-center gap-2 text-lg font-bold text-navy">
-          <Map className="h-5 w-5 text-brand" aria-hidden />
-          {t.roadmapUi.matrixTitle}
-        </h3>
-        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-          {years.map((yr) => (
-            <article
-              key={yr.year}
-              className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
-            >
-              <div
-                className="px-4 py-3 text-white"
-                style={{ backgroundColor: yr.color }}
-              >
-                <p className="font-mono text-lg font-extrabold leading-none">
-                  {yr.year}
-                </p>
-                <p className="mt-1 text-[11px] font-semibold leading-snug text-white/85">
-                  {yr.theme}
-                </p>
-              </div>
-              <ul className="flex-1 space-y-3 px-4 py-4">
-                {yr.milestones.map((m) => (
-                  <li key={m.title} className="flex gap-2">
-                    <span
-                      className="mt-1 h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: STATE_DOT[m.state] }}
-                      title={stateLabel[m.state]}
-                      aria-hidden
-                    />
-                    <span className="text-[11px] leading-snug text-navy">
-                      <span className="font-semibold">{m.title}</span>
-                      <span className="block text-navy-muted">
-                        {pillarById[m.pillar].label} · {stateLabel[m.state]}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
         </div>
 
         <h3 className="mt-14 flex items-center gap-2 text-lg font-bold text-navy">
