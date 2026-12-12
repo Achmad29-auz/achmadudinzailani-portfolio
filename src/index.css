@@ -57,23 +57,6 @@ h2 {
     linear-gradient(120deg, #380a0e 0%, #7c181e 42%, #b6252a 78%, #ed1e28 135%);
 }
 
-/* Diagram alir dashmotion: konektor putus-putus mengalir searah eksekusi.
-   Delta offset = satu periode dasharray (5+5=10) agar loop tidak melompat. */
-@media (prefers-reduced-motion: no-preference) {
-  .dm-flow {
-    stroke-dasharray: 5 5;
-    animation: dm-dashmove 0.75s linear infinite;
-  }
-  @keyframes dm-dashmove {
-    to {
-      stroke-dashoffset: -10;
-    }
-  }
-}
-.dm-paused .dm-flow {
-  animation-play-state: paused;
-}
-
 /* Garis alir beranimasi untuk visual arah (linimasa, dsb.) */
 @keyframes flow-dash {
   to {
