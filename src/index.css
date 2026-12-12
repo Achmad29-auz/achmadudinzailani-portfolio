@@ -15,6 +15,37 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tunda render section berat di bawah fold (Modern Web Guidance):
+   content-visibility + contain-intrinsic-size agar tidak lompat layout. */
+@supports (content-visibility: auto) {
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 900px;
+  }
+}
+
+/* Reveal halus saat masuk viewport: scroll-driven animation progresif,
+   hanya bila pengguna tidak meminta reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes mwg-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .reveal {
+      animation: mwg-reveal auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 /* Tipografi editorial akademik: serif untuk tajuk utama */
 h1,
 h2 {

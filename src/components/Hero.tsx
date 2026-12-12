@@ -34,7 +34,8 @@ export default function Hero() {
                 className="h-28 w-28 rounded-2xl object-cover object-[50%_18%] shadow-lg ring-4 ring-white sm:h-36 sm:w-36"
                 width={144}
                 height={144}
-                loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
               <img
                 src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta.png`}

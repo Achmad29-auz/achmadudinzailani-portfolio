@@ -64,7 +64,7 @@ export default function YouTube() {
     }`;
 
   return (
-    <section id="youtube" className="bg-surface py-20 sm:py-24">
+    <section id="youtube" className="defer-render bg-surface py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

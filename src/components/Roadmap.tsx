@@ -269,7 +269,7 @@ export default function Roadmap() {
   }));
 
   return (
-    <section id="roadmap" className="bg-white py-20 sm:py-24">
+    <section id="roadmap" className="defer-render bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
           {t.roadmapUi.eyebrow}
@@ -287,23 +287,25 @@ export default function Roadmap() {
 
         <figure className="mx-auto mt-10 max-w-xl">
           <img
-            src={`${import.meta.env.BASE_URL}images/sketch-roadmap.png`}
+            src={`${import.meta.env.BASE_URL}images/sketch-roadmap.svg`}
             alt={t.roadmapUi.title}
             width={1000}
             height={1280}
             loading="lazy"
-            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+            decoding="async"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
           />
         </figure>
 
         <figure className="mx-auto mt-8 w-full max-w-6xl">
           <img
-            src={`${import.meta.env.BASE_URL}images/sketch-matriks.png`}
+            src={`${import.meta.env.BASE_URL}images/sketch-matriks.svg`}
             alt={t.roadmapUi.title}
             width={2100}
             height={1620}
             loading="lazy"
-            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+            decoding="async"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
           />
         </figure>
 

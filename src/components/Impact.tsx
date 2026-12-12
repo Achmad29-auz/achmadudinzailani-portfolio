@@ -15,13 +15,14 @@ export default function Impact() {
 
         <figure className="mx-auto mt-10 max-w-3xl">
           <img
-            src={`${import.meta.env.BASE_URL}images/sketch-dampak.png`}
+            src={`${import.meta.env.BASE_URL}images/sketch-dampak.svg`}
             alt={t.impact.title}
             width={1200}
             height={920}
             loading="lazy"
+            decoding="async"
             aria-describedby="dampak-infografik-desc"
-            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
           />
           <figcaption id="dampak-infografik-desc" className="sr-only">
             {longDesc}

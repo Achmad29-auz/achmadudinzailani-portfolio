@@ -89,7 +89,7 @@ export default function AgentTeam() {
   );
 
   return (
-    <section id="agen" className="py-20 sm:py-24">
+    <section id="agen" className="defer-render py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
           {t.agents.eyebrow}

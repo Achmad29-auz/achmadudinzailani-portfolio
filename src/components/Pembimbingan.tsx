@@ -215,7 +215,7 @@ export default function Pembimbingan() {
   }));
 
   return (
-    <section id="pembimbingan" className="py-20 sm:py-24 bg-surface">
+    <section id="pembimbingan" className="defer-render py-20 sm:py-24 bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold tracking-widest text-ember">
           {tr.pm.eyebrow}
