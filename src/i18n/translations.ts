@@ -229,12 +229,14 @@ const id = {
     watch: 'Tonton di YouTube',
     watchHere: 'Putar di sini',
     descs: [
+      'Peta riset dan dampak: RAG kampus TanyaKampus, wellbeing SahabatTenang, UMKM hemat komputasi, Pembimbingan, kolaborasi ID–MY, dan roadmap 2026–2030.',
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan transparan.',
       'Cara UMKM memanfaatkan AI tanpa biaya infrastruktur yang besar.',
       'Membahas agenda kurikulum dan employability berbasis skill.',
       'Psychoeducation adaptif budaya — bersifat edukasi, bukan diagnosis.',
     ],
     titles: [
+      'Profil Achmad Udin Zailani — AI yang Berpusat pada Manusia & Roadmap 2026–2030',
       'Chatbot Akademik yang Jawabannya Bisa Diperiksa: Mengenal RAG untuk Kampus',
       'AI untuk UMKM: Mulai dari yang Hemat Komputasi',
       'FR-OBE: Menyiapkan Lulusan Relevan di Era AI',
@@ -610,12 +612,14 @@ const en: Dict = {
     watch: 'Watch on YouTube',
     watchHere: 'Play here',
     descs: [
+      'Research & impact map: campus RAG (TanyaKampus), SahabatTenang wellbeing, compute-efficient MSME AI, mentoring platform, ID–MY collaborations, and the 2026–2030 roadmap.',
       'How an academic chatbot answers with clear, transparent sources.',
       'How MSMEs can use AI without heavy infrastructure cost.',
       'Discussing curriculum agenda and skills-based employability.',
       'Culturally adaptive psychoeducation — education, not diagnosis.',
     ],
     titles: [
+      'Achmad Udin Zailani Profile — Human-Centred AI & the 2026–2030 Roadmap',
       'Academic Chatbots Whose Answers Can Be Checked: Introducing RAG for Campus',
       'AI for MSMEs: Starting Compute-Efficient',
       'FR-OBE: Preparing Relevant Graduates in the AI Era',
@@ -989,12 +993,14 @@ const ms: Dict = {
     watch: 'Tonton di YouTube',
     watchHere: 'Main di sini',
     descs: [
+      'Peta penyelidikan dan impak: RAG kampus TanyaKampus, kesejahteraan SahabatTenang, AI PMKS cekap komputasi, platform Pembimbingan, kerjasama ID–MY, dan roadmap 2026–2030.',
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan telus.',
       'Cara PMKS memanfaatkan AI tanpa kos infrastruktur yang besar.',
       'Membincangkan agenda kurikulum dan kebolehpasaran berasaskan kemahiran.',
       'Psikoedukasi adaptif budaya — bersifat pendidikan, bukan diagnosis.',
     ],
     titles: [
+      'Profil Achmad Udin Zailani — AI Berpusat pada Manusia & Roadmap 2026–2030',
       'Chatbot Akademik yang Jawapannya Boleh Disemak: Mengenal RAG untuk Kampus',
       'AI untuk PMKS: Bermula dengan yang Cekap Komputasi',
       'FR-OBE: Menyediakan Graduan Relevan pada Era AI',

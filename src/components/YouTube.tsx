@@ -12,6 +12,11 @@ type VideoMeta = {
 
 const VIDEO_META: VideoMeta[] = [
   {
+    duration: '4:33',
+    href: 'https://www.youtube.com/watch?v=sCcXXr8uGmw',
+    thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`,
+  },
+  {
     duration: '4:07',
     href: LINKS.videoRag,
     thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
@@ -59,7 +64,7 @@ export default function YouTube() {
           </a>
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((v) => {
             const cardCls =
               'group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg';
