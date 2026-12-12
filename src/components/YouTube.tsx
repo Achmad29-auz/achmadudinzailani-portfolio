@@ -17,6 +17,51 @@ const VIDEO_META: VideoMeta[] = [
     thumb: `${import.meta.env.BASE_URL}videos/bk01-berpikir-komputasional-thumb.jpg`,
   },
   {
+    duration: '4:09',
+    href: 'https://www.youtube.com/watch?v=jQF_ioSy1KI',
+    thumb: `${import.meta.env.BASE_URL}videos/bk02-dekomposisi-thumb.jpg`,
+  },
+  {
+    duration: '4:09',
+    href: 'https://www.youtube.com/watch?v=qP1H0ork7K8',
+    thumb: `${import.meta.env.BASE_URL}videos/bk03-pola-abstraksi-thumb.jpg`,
+  },
+  {
+    duration: '4:11',
+    href: 'https://www.youtube.com/watch?v=y7Fiec4R2cs',
+    thumb: `${import.meta.env.BASE_URL}videos/bk04-algoritma-thumb.jpg`,
+  },
+  {
+    duration: '4:11',
+    href: 'https://www.youtube.com/watch?v=Z1cAZxJuBWw',
+    thumb: `${import.meta.env.BASE_URL}videos/bk05-tipe-data-thumb.jpg`,
+  },
+  {
+    duration: '3:59',
+    href: 'https://www.youtube.com/watch?v=uniHU83EXYo',
+    thumb: `${import.meta.env.BASE_URL}videos/bk06-percabangan-thumb.jpg`,
+  },
+  {
+    duration: '4:05',
+    href: 'https://www.youtube.com/watch?v=nUS9UHeIQBY',
+    thumb: `${import.meta.env.BASE_URL}videos/bk07-perulangan-thumb.jpg`,
+  },
+  {
+    duration: '4:08',
+    href: 'https://www.youtube.com/watch?v=oZVRmWkswMM',
+    thumb: `${import.meta.env.BASE_URL}videos/bk08-kombinasi-thumb.jpg`,
+  },
+  {
+    duration: '4:39',
+    href: 'https://www.youtube.com/watch?v=mEysjAFwe6I',
+    thumb: `${import.meta.env.BASE_URL}videos/bk09-pencarian-thumb.jpg`,
+  },
+  {
+    duration: '4:50',
+    href: 'https://www.youtube.com/watch?v=lcbpoGIRX94',
+    thumb: `${import.meta.env.BASE_URL}videos/bk10-graf-thumb.jpg`,
+  },
+  {
     duration: '4:33',
     href: 'https://www.youtube.com/watch?v=hW6olp0uems',
     thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`,
