@@ -292,6 +292,17 @@ export default function Roadmap() {
           {t.roadmapUi.introAfter}
         </p>
 
+        <figure className="mx-auto mt-10 max-w-2xl">
+          <img
+            src={`${import.meta.env.BASE_URL}images/infografik-roadmap.jpg`}
+            alt={t.roadmapUi.title}
+            width={1080}
+            height={1350}
+            loading="lazy"
+            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.45)]"
+          />
+        </figure>
+
         <div className="mt-10 rounded-2xl border border-gray-200 bg-surface p-4 shadow-sm sm:p-6">
           <TimelineSvg
             years={years}
