@@ -493,38 +493,26 @@ export default function Roadmap() {
           <strong className="text-navy">{t.roadmapUi.sdgIntroStrong}</strong>
           {t.roadmapUi.sdgIntroAfter}
         </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sdgs.map((g) => (
-            <article
-              key={g.goal}
-              className="flex gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
-              <span
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white"
-                style={{ backgroundColor: g.color }}
-                aria-hidden
-              >
-                {g.goal}
-              </span>
-              <div className="min-w-0">
-                <h4 className="text-sm font-bold leading-snug text-navy">
-                  SDG {g.goal} — {g.name}
-                </h4>
-                <ul className="mt-2 space-y-1">
-                  {g.targets.map((tg) => (
-                    <li key={tg.code} className="text-[11px] leading-snug text-navy-muted">
-                      <span className="font-mono font-bold text-navy">{tg.code}</span>{' '}
-                      {tg.label}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 border-t border-gray-100 pt-2 text-[11px] leading-relaxed text-navy">
-                  {g.contribution}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <figure className="mx-auto mt-6 w-full max-w-6xl">
+          <img
+            src={`${import.meta.env.BASE_URL}images/sketch-sdg.svg`}
+            alt={t.roadmapUi.sdgTitle}
+            width={1800}
+            height={1180}
+            loading="lazy"
+            decoding="async"
+            aria-describedby="sdg-infografik-desc"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+          />
+          <figcaption id="sdg-infografik-desc" className="sr-only">
+            {sdgs
+              .map(
+                (g) =>
+                  `SDG ${g.goal} ${g.name}: ${g.targets.map((tg) => `${tg.code} ${tg.label}`).join('; ')}. ${g.contribution}`,
+              )
+              .join(' ')}
+          </figcaption>
+        </figure>
 
         <h3 className="mt-12 flex items-center gap-2 text-lg font-bold text-navy">
           <Gauge className="h-5 w-5 text-brand" aria-hidden />
