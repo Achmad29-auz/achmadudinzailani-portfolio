@@ -229,6 +229,7 @@ const id = {
     watch: 'Tonton di YouTube',
     watchHere: 'Putar di sini',
     descs: [
+      'Sesi pembuka seri kuliah CBK1BAB4 Telkom University Jakarta: bedakan berpikir komputasional dan coding lewat cerita rute dan antrean kopi — pecah masalah, cari pola, saring yang penting, susun langkah.',
       'Peta riset dan dampak: RAG kampus TanyaKampus, wellbeing SahabatTenang, UMKM hemat komputasi, Pembimbingan, kolaborasi ID–MY, dan roadmap 2026–2030.',
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan transparan.',
       'Cara UMKM memanfaatkan AI tanpa biaya infrastruktur yang besar.',
@@ -236,6 +237,7 @@ const id = {
       'Psychoeducation adaptif budaya — bersifat edukasi, bukan diagnosis.',
     ],
     titles: [
+      'Berpikir Komputasional Itu Bukan Sekadar Coding — Sesi 1 CBK1BAB4',
       'Profil Achmad Udin Zailani — AI yang Berpusat pada Manusia & Roadmap 2026–2030',
       'Chatbot Akademik yang Jawabannya Bisa Diperiksa: Mengenal RAG untuk Kampus',
       'AI untuk UMKM: Mulai dari yang Hemat Komputasi',
@@ -612,6 +614,7 @@ const en: Dict = {
     watch: 'Watch on YouTube',
     watchHere: 'Play here',
     descs: [
+      'Opening session of the CBK1BAB4 lecture series at Telkom University Jakarta: tell computational thinking apart from coding through a campus route-and-coffee-queue story — decompose, spot the pattern, keep the essentials, sequence the steps.',
       'Research & impact map: campus RAG (TanyaKampus), SahabatTenang wellbeing, compute-efficient MSME AI, mentoring platform, ID–MY collaborations, and the 2026–2030 roadmap.',
       'How an academic chatbot answers with clear, transparent sources.',
       'How MSMEs can use AI without heavy infrastructure cost.',
@@ -619,6 +622,7 @@ const en: Dict = {
       'Culturally adaptive psychoeducation — education, not diagnosis.',
     ],
     titles: [
+      'Computational Thinking Is More Than Just Coding — Session 1 CBK1BAB4',
       'Achmad Udin Zailani Profile — Human-Centred AI & the 2026–2030 Roadmap',
       'Academic Chatbots Whose Answers Can Be Checked: Introducing RAG for Campus',
       'AI for MSMEs: Starting Compute-Efficient',
@@ -993,6 +997,7 @@ const ms: Dict = {
     watch: 'Tonton di YouTube',
     watchHere: 'Main di sini',
     descs: [
+      'Sesi pembuka siri kuliah CBK1BAB4 Telkom University Jakarta: bezakan pemikiran komputasional dan pengekodan melalui cerita laluan dan antrean kopi — pecahkan masalah, cari pola, tapis yang penting, susun langkah.',
       'Peta penyelidikan dan impak: RAG kampus TanyaKampus, kesejahteraan SahabatTenang, AI PMKS cekap komputasi, platform Pembimbingan, kerjasama ID–MY, dan roadmap 2026–2030.',
       'Bagaimana chatbot akademik menjawab dengan sumber yang jelas dan telus.',
       'Cara PMKS memanfaatkan AI tanpa kos infrastruktur yang besar.',
@@ -1000,6 +1005,7 @@ const ms: Dict = {
       'Psikoedukasi adaptif budaya — bersifat pendidikan, bukan diagnosis.',
     ],
     titles: [
+      'Pemikiran Komputasional Bukan Sekadar Pengekodan — Sesi 1 CBK1BAB4',
       'Profil Achmad Udin Zailani — AI Berpusat pada Manusia & Roadmap 2026–2030',
       'Chatbot Akademik yang Jawapannya Boleh Disemak: Mengenal RAG untuk Kampus',
       'AI untuk PMKS: Bermula dengan yang Cekap Komputasi',

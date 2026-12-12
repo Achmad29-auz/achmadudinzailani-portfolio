@@ -12,6 +12,11 @@ type VideoMeta = {
 
 const VIDEO_META: VideoMeta[] = [
   {
+    duration: '4:22',
+    href: 'https://www.youtube.com/watch?v=ZexV-95pnIs',
+    thumb: `${import.meta.env.BASE_URL}videos/bk01-berpikir-komputasional-thumb.jpg`,
+  },
+  {
     duration: '4:33',
     href: 'https://www.youtube.com/watch?v=hW6olp0uems',
     thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`,
