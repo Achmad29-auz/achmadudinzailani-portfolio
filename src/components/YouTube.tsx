@@ -1,121 +1,113 @@
-﻿import { PlayCircle, ArrowUpRight } from 'lucide-react';
+﻿import { useState } from 'react';
+import { PlayCircle, ArrowUpRight } from 'lucide-react';
 import { YoutubeIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 import { useLang } from '@/i18n/LanguageContext';
+
+type VideoCategory = 'teaching' | 'research' | 'publication' | 'abdimas' | 'support';
+type VideoFilter = 'all' | VideoCategory;
 
 type VideoMeta = {
   duration: string;
   href?: string;
   src?: string;
   thumb?: string;
+  cat: VideoCategory;
 };
 
+const CATEGORY_ORDER: VideoCategory[] = ['teaching', 'research', 'publication', 'abdimas', 'support'];
+
 const VIDEO_META: VideoMeta[] = [
-  {
-    duration: '4:22',
-    href: 'https://www.youtube.com/watch?v=ZexV-95pnIs',
-    thumb: `${import.meta.env.BASE_URL}videos/bk01-berpikir-komputasional-thumb.jpg`,
-  },
-  {
-    duration: '4:09',
-    href: 'https://www.youtube.com/watch?v=jQF_ioSy1KI',
-    thumb: `${import.meta.env.BASE_URL}videos/bk02-dekomposisi-thumb.jpg`,
-  },
-  {
-    duration: '4:09',
-    href: 'https://www.youtube.com/watch?v=qP1H0ork7K8',
-    thumb: `${import.meta.env.BASE_URL}videos/bk03-pola-abstraksi-thumb.jpg`,
-  },
-  {
-    duration: '4:11',
-    href: 'https://www.youtube.com/watch?v=y7Fiec4R2cs',
-    thumb: `${import.meta.env.BASE_URL}videos/bk04-algoritma-thumb.jpg`,
-  },
-  {
-    duration: '4:11',
-    href: 'https://www.youtube.com/watch?v=Z1cAZxJuBWw',
-    thumb: `${import.meta.env.BASE_URL}videos/bk05-tipe-data-thumb.jpg`,
-  },
-  {
-    duration: '3:59',
-    href: 'https://www.youtube.com/watch?v=uniHU83EXYo',
-    thumb: `${import.meta.env.BASE_URL}videos/bk06-percabangan-thumb.jpg`,
-  },
-  {
-    duration: '4:05',
-    href: 'https://www.youtube.com/watch?v=nUS9UHeIQBY',
-    thumb: `${import.meta.env.BASE_URL}videos/bk07-perulangan-thumb.jpg`,
-  },
-  {
-    duration: '4:08',
-    href: 'https://www.youtube.com/watch?v=oZVRmWkswMM',
-    thumb: `${import.meta.env.BASE_URL}videos/bk08-kombinasi-thumb.jpg`,
-  },
-  {
-    duration: '4:39',
-    href: 'https://www.youtube.com/watch?v=mEysjAFwe6I',
-    thumb: `${import.meta.env.BASE_URL}videos/bk09-pencarian-thumb.jpg`,
-  },
-  {
-    duration: '4:50',
-    href: 'https://www.youtube.com/watch?v=lcbpoGIRX94',
-    thumb: `${import.meta.env.BASE_URL}videos/bk10-graf-thumb.jpg`,
-  },
-  {
-    duration: '4:33',
-    href: 'https://www.youtube.com/watch?v=hW6olp0uems',
-    thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`,
-  },
-  {
-    duration: '4:07',
-    href: LINKS.videoRag,
-    thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg',
-  },
-  {
-    duration: '6:32',
-    href: 'https://www.youtube.com/watch?v=QsMEf5Y9I5w',
-    thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`,
-  },
-  { duration: '' },
-  { duration: '' },
+  // Seri kuliah CBK1BAB4 — Pengajaran
+  { duration: '4:22', href: 'https://www.youtube.com/watch?v=ZexV-95pnIs', thumb: `${import.meta.env.BASE_URL}videos/bk01-berpikir-komputasional-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:09', href: 'https://www.youtube.com/watch?v=jQF_ioSy1KI', thumb: `${import.meta.env.BASE_URL}videos/bk02-dekomposisi-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:09', href: 'https://www.youtube.com/watch?v=qP1H0ork7K8', thumb: `${import.meta.env.BASE_URL}videos/bk03-pola-abstraksi-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:11', href: 'https://www.youtube.com/watch?v=y7Fiec4R2cs', thumb: `${import.meta.env.BASE_URL}videos/bk04-algoritma-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:11', href: 'https://www.youtube.com/watch?v=Z1cAZxJuBWw', thumb: `${import.meta.env.BASE_URL}videos/bk05-tipe-data-thumb.jpg`, cat: 'teaching' },
+  { duration: '3:59', href: 'https://www.youtube.com/watch?v=uniHU83EXYo', thumb: `${import.meta.env.BASE_URL}videos/bk06-percabangan-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:05', href: 'https://www.youtube.com/watch?v=nUS9UHeIQBY', thumb: `${import.meta.env.BASE_URL}videos/bk07-perulangan-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:08', href: 'https://www.youtube.com/watch?v=oZVRmWkswMM', thumb: `${import.meta.env.BASE_URL}videos/bk08-kombinasi-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:39', href: 'https://www.youtube.com/watch?v=mEysjAFwe6I', thumb: `${import.meta.env.BASE_URL}videos/bk09-pencarian-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:50', href: 'https://www.youtube.com/watch?v=lcbpoGIRX94', thumb: `${import.meta.env.BASE_URL}videos/bk10-graf-thumb.jpg`, cat: 'teaching' },
+  // Profil & roadmap riset
+  { duration: '4:33', href: 'https://www.youtube.com/watch?v=hW6olp0uems', thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`, cat: 'research' },
+  // Diseminasi publikasi RAG kampus
+  { duration: '4:07', href: LINKS.videoRag, thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg', cat: 'publication' },
+  // Pemberdayaan UMKM
+  { duration: '6:32', href: 'https://www.youtube.com/watch?v=QsMEf5Y9I5w', thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`, cat: 'abdimas' },
+  // Segera hadir
+  { duration: '', cat: 'teaching' },
+  { duration: '', cat: 'abdimas' },
 ];
 
 export default function YouTube() {
   const { t } = useLang();
+  const [active, setActive] = useState<VideoFilter>('all');
   const videos = VIDEO_META.map((meta, i) => ({
     ...meta,
     title: t.youtube.titles[i],
     desc: t.youtube.descs[i],
     duration: meta.duration || t.youtube.comingSoon,
   }));
+  const counts = CATEGORY_ORDER.reduce<Record<VideoCategory, number>>(
+    (acc, c) => ({ ...acc, [c]: videos.filter((v) => v.cat === c).length }),
+    { teaching: 0, research: 0, publication: 0, abdimas: 0, support: 0 },
+  );
+  const visibleCats = CATEGORY_ORDER.filter((c) => counts[c] > 0);
+  const filtered = active === 'all' ? videos : videos.filter((v) => v.cat === active);
+
+  const tabCls = (isActive: boolean) =>
+    `inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+      isActive
+        ? 'border-brand bg-brand text-white shadow-sm'
+        : 'border-gray-200 bg-white text-navy hover:border-brand/40 hover:text-brand-800'
+    }`;
+
   return (
-    <section id="youtube" className="py-20 sm:py-24 bg-surface">
+    <section id="youtube" className="bg-surface py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold tracking-widest text-ember">
-              {t.youtube.eyebrow}
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              {t.youtube.title}
-            </h2>
-            <p className="mt-3 text-base text-navy-muted">
-              {t.youtube.tagline}
-            </p>
+            <p className="text-xs font-bold tracking-widest text-ember">{t.youtube.eyebrow}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">{t.youtube.title}</h2>
+            <p className="mt-3 text-base text-navy-muted">{t.youtube.tagline}</p>
           </div>
           <a
             href={LINKS.youtube}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/40"
           >
             <YoutubeIcon className="h-5 w-5" aria-hidden />
             {t.youtube.visit}
           </a>
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((v) => {
+        <div
+          role="group"
+          aria-label={t.youtube.catLabel}
+          className="mt-8 flex gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <button type="button" onClick={() => setActive('all')} aria-pressed={active === 'all'} className={tabCls(active === 'all')}>
+            {t.youtube.categories.all}
+            <span className={active === 'all' ? 'text-white/75' : 'text-navy-muted'}>{videos.length}</span>
+          </button>
+          {visibleCats.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setActive(c)}
+              aria-pressed={active === c}
+              className={tabCls(active === c)}
+            >
+              {t.youtube.categories[c]}
+              <span className={active === c ? 'text-white/75' : 'text-navy-muted'}>{counts[c]}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((v) => {
             const cardCls =
               'group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg';
             const body = (
@@ -168,17 +160,16 @@ export default function YouTube() {
                       </div>
                     </>
                   )}
+                  <span className="absolute left-2 top-2 rounded-full bg-navy/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur">
+                    {t.youtube.categories[v.cat]}
+                  </span>
                   <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
                     {v.duration}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-sm font-bold leading-snug text-navy">
-                    {v.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-navy-muted">
-                    {v.desc}
-                  </p>
+                  <h3 className="text-sm font-bold leading-snug text-navy">{v.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-navy-muted">{v.desc}</p>
                   {(v.href || v.src) && (
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-xs font-semibold text-brand">
                       {v.src ? t.youtube.watchHere : t.youtube.watch}
@@ -190,11 +181,11 @@ export default function YouTube() {
             );
             return v.href ? (
               <a
-                key={v.title}
+                key={v.title + v.href}
                 href={v.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${cardCls} hover:border-brand/40`}
+                className={`${cardCls} hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40`}
               >
                 {body}
               </a>

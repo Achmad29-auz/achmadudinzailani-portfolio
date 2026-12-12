@@ -237,6 +237,15 @@ const id = {
     comingSoon: 'Segera hadir',
     watch: 'Tonton di YouTube',
     watchHere: 'Putar di sini',
+    catLabel: 'Kategori video',
+    categories: {
+      all: 'Semua',
+      teaching: 'Pengajaran',
+      research: 'Penelitian',
+      publication: 'Publikasi',
+      abdimas: 'Abdimas',
+      support: 'Pendukung',
+    },
     descs: [
       'Sesi pembuka seri kuliah CBK1BAB4 Telkom University Jakarta: bedakan berpikir komputasional dan coding lewat cerita rute dan antrean kopi — pecah masalah, cari pola, saring yang penting, susun langkah.',
       'Poster dan video dalam 60 menit: pecah masalah menjadi submasalah yang hasilnya jelas, terurut menurut ketergantungan, dengan pemilik dan tenggat.',
@@ -649,6 +658,15 @@ const en: Dict = {
     comingSoon: 'Coming soon',
     watch: 'Watch on YouTube',
     watchHere: 'Play here',
+    catLabel: 'Video categories',
+    categories: {
+      all: 'All',
+      teaching: 'Teaching',
+      research: 'Research',
+      publication: 'Publications',
+      abdimas: 'Community Service',
+      support: 'Supporting',
+    },
     descs: [
       'Opening session of the CBK1BAB4 lecture series at Telkom University Jakarta: tell computational thinking apart from coding through a campus route-and-coffee-queue story — decompose, spot the pattern, keep the essentials, sequence the steps.',
       'A poster and a video in 60 minutes: break the problem into subproblems with clear outputs, honest dependencies, owners, and deadlines.',
@@ -1059,6 +1077,15 @@ const ms: Dict = {
     comingSoon: 'Akan datang',
     watch: 'Tonton di YouTube',
     watchHere: 'Main di sini',
+    catLabel: 'Kategori video',
+    categories: {
+      all: 'Semua',
+      teaching: 'Pengajaran',
+      research: 'Penyelidikan',
+      publication: 'Penerbitan',
+      abdimas: 'Khiddmat Masyarakat',
+      support: 'Sokongan',
+    },
     descs: [
       'Sesi pembuka siri kuliah CBK1BAB4 Telkom University Jakarta: bezakan pemikiran komputasional dan pengekodan melalui cerita laluan dan antrean kopi — pecahkan masalah, cari pola, tapis yang penting, susun langkah.',
       'Poster dan video dalam 60 minit: pecahkan masalah kepada submasalah yang hasilnya jelas, tersusun mengikut kebergantungan, dengan pemilik dan tarikh akhir.',
