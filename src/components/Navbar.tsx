@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from 'react';
-import { Menu, X, Handshake, Globe } from 'lucide-react';
+﻿import { useEffect, useRef, useState } from 'react';
+import { Menu, X, Handshake, Globe, ChevronDown } from 'lucide-react';
 import { NAV_ITEMS } from '@/data/content';
 import { useLang } from '@/i18n/LanguageContext';
 import { LOCALE_OPTIONS, type Locale } from '@/i18n/translations';
@@ -35,10 +35,16 @@ function LanguageSelect({
   );
 }
 
+const PRIMARY_KEYS = ['tentang', 'riset', 'roadmap', 'publikasi', 'pengajaran', 'youtube'] as const;
+const MORE_KEYS = ['pembimbingan', 'dampak', 'wef', 'agen'] as const;
+
 export default function Navbar() {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  const moreBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -47,8 +53,27 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        moreBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [moreOpen]);
+
   const linkCls =
-    'text-[12px] font-medium text-navy-muted hover:text-brand transition-colors whitespace-nowrap';
+    'relative px-3 py-2 text-[13.5px] font-medium text-navy-muted transition-colors hover:text-brand-800 whitespace-nowrap after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:origin-left after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md';
 
   return (
     <header
@@ -76,23 +101,57 @@ export default function Navbar() {
             </span>
           </a>
 
-          <nav className="hidden min-[1184px]:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
+            {NAV_ITEMS.filter((item) => (PRIMARY_KEYS as readonly string[]).includes(item.key)).map((item) => (
               <a key={item.href} href={item.href} className={linkCls}>
                 {t.nav[item.key]}
               </a>
             ))}
-            <LanguageSelect compact className="ml-1 shrink-0" />
+            <div className="relative" ref={moreRef}>
+              <button
+                ref={moreBtnRef}
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
+                className={`${linkCls} inline-flex items-center gap-1`}
+              >
+                {t.nav.more}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-300 ${moreOpen ? 'rotate-180' : ''}`}
+                  aria-hidden
+                />
+              </button>
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-[calc(100%+10px)] w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl"
+                >
+                  {NAV_ITEMS.filter((item) => (MORE_KEYS as readonly string[]).includes(item.key)).map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-navy transition hover:bg-brand/5 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                    >
+                      {t.nav[item.key]}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            <LanguageSelect compact className="ml-2 shrink-0" />
             <a
               href="#kontak"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-700 whitespace-nowrap"
+              className="ml-1.5 inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-700 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               <Handshake className="h-4 w-4" aria-hidden />
               {t.nav.cta}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 min-[1184px]:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <LanguageSelect />
             <button
               type="button"
@@ -108,7 +167,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="min-[1184px]:hidden border-t border-gray-100 bg-white">
+        <div className="lg:hidden border-t border-gray-100 bg-white">
           <nav className="mx-auto max-w-6xl px-4 py-4 flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <a

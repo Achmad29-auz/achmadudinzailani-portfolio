@@ -1,133 +1,310 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Sparkles,
-  ClipboardList,
-  Database,
   Lightbulb,
   CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
   Copy,
-  Download,
   Send,
-  RefreshCw,
-  Target,
-  Layers,
-  ShieldCheck,
   ExternalLink,
   Loader2,
   GraduationCap,
   Rocket,
+  ShieldCheck,
+  RefreshCw,
   FileText,
+  Hourglass,
+  XCircle,
 } from 'lucide-react';
-import { AREAS } from '@/data/expertise';
-import { DATA_SOURCES, KIND_LABEL, type SourceKind } from '@/data/dataSources';
-import {
-  analyze,
-  validateDraft,
-  type Analysis,
-  type Jenis,
-} from '@/lib/engine';
+import { analyze, type Analysis, type Jenis } from '@/lib/engine';
 import {
   saveSubmission,
-  buildShareText,
   listSubmissions,
-  supabaseEnabled,
+  setSubmissionStatus,
+  submissionStatus,
+  buildShareText,
+  type StoredSubmission,
+  type SubmissionStatus,
 } from '@/lib/storage';
-import { exportSubmissionsDocx, exportSubmissionsPdf } from '@/lib/exportDoc';
 import { llmEnabled, proposeTitles } from '@/lib/llm';
 import { useLang } from '@/i18n/LanguageContext';
-import { Gauge, Radar, BarRow } from '@/components/charts';
-
-const KIND_ORDER: SourceKind[] = ['literasi', 'data', 'dataset', 'standar'];
-
-const STEPS = [
-  {
-    icon: ClipboardList,
-    title: 'Kirim draf',
-    desc: 'Isi judul, rumusan masalah, tujuan, dan metode — baik untuk Tugas Akhir maupun PKM.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Analisis selaras',
-    desc: 'Mesin AI mencocokkan draf dengan tiga arah riset, mengukur konsistensi tujuan, dan menilai kelayakan data.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Terima arah',
-    desc: 'Dashboard menampilkan skor, judul alternatif, sumber data valid, dan daftar perbaikan berurutan.',
-  },
-];
 
 const fieldCls =
   'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-navy placeholder:text-navy-muted/60 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 const labelCls = 'block text-[11px] font-bold uppercase tracking-wider text-navy-muted';
 
-const DIM_LABEL: Record<string, Record<string, string>> = {
-  fit: { id: 'Kecocokan Kepakaran', en: 'Expertise Fit', ms: 'Kesesuaian Kepakaran' },
-  consistency: { id: 'Konsistensi Tujuan', en: 'Objective Consistency', ms: 'Konsistensi Objektif' },
-  clarity: { id: 'Kejelasan Masalah', en: 'Problem Clarity', ms: 'Kejelasan Masalah' },
-  data: { id: 'Kelayakan Data', en: 'Data Feasibility', ms: 'Kebolehlaksanaan Data' },
-  method: { id: 'Kekuatan Metode', en: 'Method Strength', ms: 'Kekuatan Kaedah' },
+const SCOPUS_AI_URL = 'https://www.scopus.com/pages/home#scopus-ai';
+
+const TPL: Record<
+  string,
+  { latar: (ide: string) => string; rumusan: (t: string) => string; tujuan: (t: string) => string; metode: string }
+> = {
+  id: {
+    latar: (ide) =>
+      `${ide} Kondisi ini menuntut solusi yang terukur dan dapat dievaluasi bersama calon pengguna.`,
+    rumusan: (t) => `Bagaimana merancang dan mengevaluasi "${t}" secara sistematis dan terukur?`,
+    tujuan: (t) =>
+      `Menghasilkan rancangan dan evaluasi "${t}" yang menjawab masalah pada ide proposal, dengan luaran terukur dan dapat direplikasi.`,
+    metode:
+      '1) Pemetaan literatur dengan Scopus AI dan sumber terverifikasi; 2) perumusan kebutuhan dan perancangan; 3) implementasi prototipe bertahap; 4) evaluasi bersama calon pengguna; 5) penyusunan laporan dan artefak pendukung.',
+  },
+  en: {
+    latar: (ide) =>
+      `${ide} This situation calls for a measurable, evaluable solution developed with its intended users.`,
+    rumusan: (t) => `How can "${t}" be designed and evaluated systematically and measurably?`,
+    tujuan: (t) =>
+      `Produce the design and evaluation of "${t}" addressing the problem in the proposal idea, with measurable, replicable outcomes.`,
+    metode:
+      '1) Literature mapping with Scopus AI and verified sources; 2) requirements and design; 3) staged prototype implementation; 4) evaluation with intended users; 5) report and supporting artefacts.',
+  },
+  ms: {
+    latar: (ide) =>
+      `${ide} Keadaan ini menuntut penyelesaian yang boleh diukur dan dinilai bersama calon pengguna.`,
+    rumusan: (t) => `Bagaimanakah "${t}" boleh direka dan dinilai secara sistematik dan boleh diukur?`,
+    tujuan: (t) =>
+      `Menghasilkan reka bentuk dan penilaian "${t}" yang menjawab masalah dalam idea cadangan, dengan hasil yang boleh diukur dan direplikasi.`,
+    metode:
+      '1) Pemetaan literatur dengan Scopus AI dan sumber yang disahkan; 2) perumusan keperluan dan reka bentuk; 3) pelaksanaan prototaip berperingkat; 4) penilaian bersama calon pengguna; 5) penyediaan laporan dan artifak sokongan.',
+  },
+};
+
+interface DraftSection {
+  key: string;
+  label: string;
+  text: string;
+}
+
+/** Jenis PKM mengikuti Panduan PKM 2026 Kemendiktisaintek (Simbelmawa). */
+const PKM_TYPES = [
+  { code: 'PKM-RE', name: 'Riset Eksakta' },
+  { code: 'PKM-RSH', name: 'Riset Sosial Humaniora' },
+  { code: 'PKM-PM', name: 'Pengabdian kepada Masyarakat' },
+  { code: 'PKM-PI', name: 'Penerapan IPTEK' },
+  { code: 'PKM-K', name: 'Kewirausahaan' },
+  { code: 'PKM-KC', name: 'Karsa Cipta' },
+  { code: 'PKM-KI', name: 'Karya Inovatif' },
+  { code: 'PKM-VGK', name: 'Video Gagasan Konstruktif' },
+  { code: 'PKM-AI', name: 'Artikel Ilmiah' },
+  { code: 'PKM-GFT', name: 'Gagasan Futuristik Tertulis' },
+] as const;
+
+type PkmCode = (typeof PKM_TYPES)[number]['code'];
+
+const SECTION_LABELS: Record<string, Record<string, string>> = {
+  latar: { id: 'Latar Belakang', en: 'Background', ms: 'Latar Belakang' },
+  rumusan: { id: 'Rumusan Masalah', en: 'Problem Formulation', ms: 'Rumusan Masalah' },
+  tujuan: { id: 'Tujuan', en: 'Objectives', ms: 'Objektif' },
+  manfaat: { id: 'Manfaat & Luaran', en: 'Benefits & Outputs', ms: 'Manfaat & Hasil' },
+  metode: { id: 'Metode Penelitian', en: 'Research Method', ms: 'Kaedah Penyelidikan' },
+  metodeUmum: { id: 'Metode Pelaksanaan', en: 'Implementation Method', ms: 'Kaedah Pelaksanaan' },
+  analisisMitra: { id: 'Analisis Situasi Mitra', en: 'Partner Situation Analysis', ms: 'Analisis Situasi Rakan' },
+  program: { id: 'Program yang Ditawarkan', en: 'Proposed Program', ms: 'Program yang Ditawarkan' },
+  keberlanjutan: { id: 'Keberlanjutan Program', en: 'Program Sustainability', ms: 'Kemampanan Program' },
+  kebutuhan: { id: 'Kebutuhan Penerapan', en: 'Application Need', ms: 'Keperluan Penerapan' },
+  solusi: { id: 'Solusi yang Ditawarkan', en: 'Proposed Solution', ms: 'Penyelesaian yang Ditawarkan' },
+  evaluasi: { id: 'Evaluasi Dampak', en: 'Impact Evaluation', ms: 'Penilaian Impak' },
+  ideUsaha: { id: 'Ide & Peluang Usaha', en: 'Business Idea & Opportunity', ms: 'Idea & Peluang Perniagaan' },
+  pasar: { id: 'Target Pasar', en: 'Target Market', ms: 'Pasaran Sasaran' },
+  pemasaran: { id: 'Strategi Pemasaran', en: 'Marketing Strategy', ms: 'Strategi Pemasaran' },
+  manajemen: { id: 'Manajemen & Produksi', en: 'Management & Production', ms: 'Pengurusan & Pengeluaran' },
+  ekonomi: { id: 'Analisis Ekonomi', en: 'Economic Analysis', ms: 'Analisis Ekonomi' },
+  ideKarya: { id: 'Ide Karsa Cipta / Karya', en: 'Creation Idea', ms: 'Idea Ciptaan' },
+  pengguna: { id: 'Kebutuhan Pengguna', en: 'User Needs', ms: 'Keperluan Pengguna' },
+  perancangan: { id: 'Perancangan', en: 'Design', ms: 'Reka Bentuk' },
+  ujicoba: { id: 'Uji Coba & Evaluasi', en: 'Testing & Evaluation', ms: 'Ujian & Penilaian' },
+  kebaruan: { id: 'Kebaruan (Novelty)', en: 'Novelty', ms: 'Kebaruan' },
+  gagasan: { id: 'Gagasan Konstruktif / Futuristik', en: 'Constructive / Futuristic Idea', ms: 'Idea Konstruktif / Futuristik' },
+  urgensi: { id: 'Urgensi & Dampak', en: 'Urgency & Impact', ms: 'Kepentingan & Impak' },
+  skenario: { id: 'Skenario & Strategi Penyampaian', en: 'Scenario & Delivery Strategy', ms: 'Senario & Strategi Penyampaian' },
+  mewujudkan: { id: 'Strategi Mewujudkan', en: 'Realisation Strategy', ms: 'Strategi Merealisasikan' },
+  literatur: { id: 'Latar & Celah Literatur', en: 'Background & Literature Gap', ms: 'Latar & Jurang Literatur' },
+  kontribusi: { id: 'Kontribusi Artikel', en: 'Article Contribution', ms: 'Sumbangan Artikel' },
+  luaran: { id: 'Luaran yang Diharapkan', en: 'Expected Outputs', ms: 'Hasil yang Diharapkan' },
+};
+
+function buildSections(
+  jenis: Jenis,
+  pkm: PkmCode,
+  locale: string,
+  title: string,
+  ide: string,
+): DraftSection[] {
+  const tpl = TPL[locale] ?? TPL.id;
+  const L = (k: string) => SECTION_LABELS[k]?.[locale] ?? SECTION_LABELS[k]?.id ?? k;
+  const latar = tpl.latar(ide.trim());
+  const rumusan = tpl.rumusan(title);
+  const tujuan = tpl.tujuan(title);
+  const metode = tpl.metode;
+  if (jenis === 'ta') {
+    return [
+      { key: 'latar', label: L('latar'), text: latar },
+      { key: 'rumusan', label: L('rumusan'), text: rumusan },
+      { key: 'tujuan', label: L('tujuan'), text: tujuan },
+      { key: 'manfaat', label: L('manfaat'), text: `Luaran utama berupa dokumen/laporan Tugas Akhir yang lengkap, artefak pendukung (proposal final, naskah, data/codebook bila relevan), dan rencana publikasi/hilirisasi lanjutan.` },
+      { key: 'metode', label: L('metode'), text: metode },
+      { key: 'luaran', label: L('luaran'), text: 'Dokumen proposal TA final, jadwal pelaksanaan, pembagian peran tim/pembimbing, serta indikator keberhasilan yang terukur.' },
+    ];
+  }
+  const S = (key: string, text: string): DraftSection => ({ key, label: L(key), text });
+  switch (pkm) {
+    case 'PKM-K':
+      return [
+        S('latar', latar),
+        S('ideUsaha', `Jelaskan ide usaha pada "${title}": produk/jasa, masalah pasar yang dijawab, dan keunggulan dibanding alternatif yang ada.`),
+        S('pasar', 'Definisikan segmen pasar sasaran, kebutuhan yang belum terpenuhi, ukuran pasar awal, dan cara menjangkau pembeli pertama.'),
+        S('pemasaran', 'Uraikan strategi pemasaran: positioning, kanal penjualan, penetapan harga awal, dan target penjualan 3 bulan pertama.'),
+        S('manajemen', 'Jelaskan struktur tim, proses produksi/layanan, kebutuhan modal awal, dan pembagian peran.'),
+        S('ekonomi', 'Sajikan analisis ekonomi sederhana: biaya awal, harga pokok, titik impas (BEP), dan proyeksi arus kas awal.'),
+      ];
+    case 'PKM-PM':
+      return [
+        S('analisisMitra', latar),
+        S('program', `Program pengabdian yang ditawarkan untuk menjawab masalah pada "${title}": bentuk kegiatan, sasaran penerima manfaat, dan keluaran langsung.`),
+        S('metodeUmum', 'Tahapan pelaksanaan bersama mitra: sosialisasi, pelatihan/pendampingan, praktik terbimbing, monitoring, dan evaluasi kepuasan/kebermanfaatan.'),
+        S('keberlanjutan', 'Rencana keberlanjutan setelah program selesai: pemilik lokal, jadwal perawatan, dan mekanisme replikasi ke kelompok lain.'),
+        S('luaran', 'Laporan pengabdian, media/modul pendamping, dokumentasi kegiatan, dan bukti manfaat yang terukur bagi mitra.'),
+      ];
+    case 'PKM-PI':
+      return [
+        S('kebutuhan', latar),
+        S('solusi', `Solusi IPTEK yang diterapkan melalui "${title}": teknologi/produk, cara kerja, dan kesesuaiannya dengan kebutuhan mitra.`),
+        S('metodeUmum', 'Langkah penerapan: instalasi/adaptasi, pelatihan pengguna, pendampingan penggunaan, serta pencatatan kendala dan perbaikan.'),
+        S('evaluasi', 'Indikator keberhasilan penerapan dan cara mengukurnya sebelum–sesudah intervensi.'),
+        S('luaran', 'Perangkat/luaran IPTEK yang terpasang dan berfungsi di lokasi mitra beserta laporan penerapannya.'),
+      ];
+    case 'PKM-KC':
+      return [
+        S('ideKarya', `Ide karsa cipta "${title}": karya/alat apa yang dibuat dan masalah pengguna yang dijawabnya.`),
+        S('pengguna', 'Profil pengguna sasaran dan kebutuhan spesifik yang menjadi dasar perancangan.'),
+        S('perancangan', 'Konsep rancangan, komponen utama, bahan/alat, dan langkah pembuatan prototipe.'),
+        S('ujicoba', 'Rencana uji coba: skenario pengujian, pengguna uji, kriteria keberhasilan, dan perbaikan berdasarkan hasil uji.'),
+        S('luaran', 'Prototipe karya cipta yang berfungsi, dokumentasi pembuatan, dan bukti uji coba.'),
+      ];
+    case 'PKM-KI':
+      return [
+        S('ideKarya', `Ide karya inovatif "${title}": wujud karya dan diferensiasi dari produk yang sudah ada.`),
+        S('kebaruan', 'Jelaskan aspek kebaruan: fungsi baru, kombinasi baru, atau cara pakai baru — dan cara membuktikannya.'),
+        S('perancangan', 'Rancangan karya, komponen utama, dan tahapan pembuatan sampai menjadi produk uji.'),
+        S('ujicoba', 'Pengujian bersama pengguna/ahli: skenario, kriteria, dan iterasi perbaikan.'),
+        S('luaran', 'Karya inovatif yang teruji, dokumentasi proses, dan rencana pengembangan lanjutan.'),
+      ];
+    case 'PKM-VGK':
+      return [
+        S('gagasan', `Gagasan konstruktif pada "${title}": pesan utama video dan nilai yang ingin disampaikan.`),
+        S('urgensi', 'Urgensi isu yang diangkat, kelompok sasaran penonton, dan dampak yang diharapkan.'),
+        S('skenario', 'Skenario video: alur cerita/shotlist, durasi, gaya visual, dan strategi penyampaian agar mudah dipahami.'),
+        S('evaluasi', 'Cara mengetahui video berhasil: indikator pemahaman penonton, uji tampil terbatas, dan revisi.'),
+        S('luaran', 'Video gagasan konstruktif yang siap tayang beserta sinopsis dan rencana distribusinya.'),
+      ];
+    case 'PKM-AI':
+      return [
+        S('literatur', latar),
+        S('rumusan', rumusan),
+        S('metode', 'Pendekatan penulisan artikel ilmiah: strategi pencarian literatur (termasuk Scopus AI), kriteria seleksi sumber, dan struktur argumen artikel.'),
+        S('kontribusi', 'Kontribusi yang diharapkan: sintesis baru, kerangka gagasan, atau rekomendasi kebijakan/praktik dari artikel ini.'),
+        S('luaran', 'Draf artikel ilmiah yang lengkap (judul, abstrak, isi, daftar pustaka terverifikasi) siap disubmit ke jurnal/konferensi.'),
+      ];
+    case 'PKM-GFT':
+      return [
+        S('gagasan', `Gagasan futuristik tertulis "${title}": gambaran masa depan yang diusulkan dan horizon waktunya.`),
+        S('urgensi', 'Landasan urgensi: tren, masalah masa kini, dan mengapa gagasan ini perlu ditulis sekarang.'),
+        S('mewujudkan', 'Strategi bertahap mewujudkan gagasan: langkah awal, aktor kunci, hambatan yang diantisipasi, dan mitigasinya.'),
+        S('evaluasi', 'Dampak jangka panjang yang diharapkan bagi masyarakat, institusi, atau industri bila gagasan ini terwujud.'),
+        S('luaran', 'Naskah gagasan futuristik tertulis yang utuh, argumentatif, dan berbasis literatur yang terverifikasi.'),
+      ];
+    case 'PKM-RSH':
+      return [
+        S('latar', latar),
+        S('rumusan', rumusan),
+        S('tujuan', tujuan),
+        S('metode', 'Pendekatan sosial-humaniora yang dipilih (survei, wawancara, studi kasus, etnografi, analisis teks, dll.), populasi/sampel, instrumen, dan etika penelitian.'),
+        S('luaran', 'Temuan dan rekomendasi berbasis data lapangan/dokumen, disertai artefak analisis dan rencana publikasi.'),
+      ];
+    default: // PKM-RE — Riset Eksakta
+      return [
+        S('latar', latar),
+        S('rumusan', rumusan),
+        S('tujuan', tujuan),
+        S('metode', 'Pendekatan riset eksakta: variabel dan hipotesis kerja, desain eksperimen/prototipe, instrumen pengukuran, serta analisis data dan uji keberhasilannya.'),
+        S('luaran', 'Bukti hasil riset (data, prototipe, atau model teruji), dokumentasi metode yang dapat direplikasi, dan rencana publikasi.'),
+      ];
+  }
+}
+
+const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+const firstSentence = (s: string) => {
+  const m = s.trim().match(/^[^.!?]+[.!?]?/);
+  return (m?.[0] ?? s).trim().slice(0, 90);
 };
 
 export default function Pembimbingan() {
   const { t: tr, locale } = useLang();
+  const tpl = TPL[locale] ?? TPL.id;
   const [jenis, setJenis] = useState<Jenis>('ta');
-  const [nama, setNama] = useState('');
-  const [nim, setNim] = useState('');
-  const [judul, setJudul] = useState('');
-  const [masalah, setMasalah] = useState('');
-  const [tujuan, setTujuan] = useState('');
-  const [metode, setMetode] = useState('');
-  const [sumber, setSumber] = useState<string[]>([]);
-
-  const [errors, setErrors] = useState<string[]>([]);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [pkmType, setPkmType] = useState<PkmCode>('PKM-RE');
+  const [ide, setIde] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [titles, setTitles] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [draft, setDraft] = useState<DraftSection[] | null>(null);
   const [llmBusy, setLlmBusy] = useState(false);
-  const [llmTitles, setLlmTitles] = useState<string[] | null>(null);
-  const [saveState, setSaveState] = useState<string | null>(null);
-  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitMsg, setSubmitMsg] = useState<string | null>(null);
+  const [queue, setQueue] = useState<StoredSubmission[]>([]);
+  const [queueLoaded, setQueueLoaded] = useState(false);
+  const [decidingId, setDecidingId] = useState<string | null>(null);
 
-  const grouped = useMemo(() => {
-    const g: Record<string, typeof DATA_SOURCES> = {};
-    for (const s of DATA_SOURCES) {
-      (g[s.kind] ||= []).push(s);
+  const syntheticDraft = () => ({
+    jenis,
+    judul: firstSentence(ide),
+    masalah: ide.trim(),
+    tujuan: tpl.tujuan(firstSentence(ide)),
+    metode: tpl.metode,
+    sumberData: [] as string[],
+  });
+
+  const generateTitles = () => {
+    if (wordCount(ide) < 12) {
+      setError(tr.pm.flowIdeaTooShort);
+      return;
     }
-    return g;
-  }, []);
-
-  const toggleSumber = (id: string) =>
-    setSumber((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-
-  const runAnalysis = () => {
-    const draft = { jenis, judul, masalah, tujuan, metode, sumberData: sumber };
-    const errs = validateDraft(draft);
-    setErrors(errs);
-    if (errs.length) return;
+    setError(null);
     setBusy(true);
-    setLlmTitles(null);
-    setSaveState(null);
-    // beri jeda singkat agar transisi terasa wajar (analisis tetap lokal)
     window.setTimeout(() => {
-      setAnalysis(analyze(draft));
+      const a = analyze(syntheticDraft());
+      setAnalysis(a);
+      setTitles(a.titles.map((x) => x.title).slice(0, 3));
+      setChosen(null);
+      setDraft(null);
+      setSubmittedId(null);
+      setSubmitMsg(null);
       setBusy(false);
-      document
-        .getElementById('hasil-analisis')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 420);
+      document.getElementById('pm-titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 450);
   };
 
-  const reset = () => {
-    setAnalysis(null);
-    setErrors([]);
-    setSaveState(null);
-    setLlmTitles(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const runLlm = async () => {
+    if (!analysis) return;
+    setLlmBusy(true);
+    const res = await proposeTitles({
+      jenis,
+      judul: firstSentence(ide),
+      masalah: ide.trim(),
+      tujuan: tpl.tujuan(firstSentence(ide)),
+      metode: tpl.metode,
+      area: analysis.areas[0]?.short ?? '',
+    });
+    if (res?.titles?.length) setTitles(res.titles.slice(0, 3));
+    setLlmBusy(false);
+  };
+
+  const chooseTitle = (i: number) => {
+    setChosen(i);
+    const t = titles[i];
+    setDraft(buildSections(jenis, pkmType, locale, t, ide));
+    document.getElementById('pm-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const copy = async (text: string, key: string) => {
@@ -140,120 +317,104 @@ export default function Pembimbingan() {
     }
   };
 
-  const runLlm = async () => {
-    if (!analysis) return;
-    setLlmBusy(true);
-    const res = await proposeTitles({
-      jenis,
-      judul,
-      masalah,
-      tujuan,
-      metode,
-      area: analysis.areas[0]?.short ?? '',
-    });
-    setLlmTitles(res?.titles?.length ? res.titles : []);
-    setLlmBusy(false);
-  };
-
-  const simpan = async () => {
-    if (!analysis) return;
-    setSaveState('saving');
+  const submitValidation = async () => {
+    if (!draft || chosen === null || !analysis) return;
+    setSubmitMsg('saving');
+    const secText = (k: string) => draft.find((s) => s.key === k)?.text ?? '';
     const res = await saveSubmission({
       jenis,
-      nama,
-      nim,
-      judul,
-      masalah,
-      tujuan,
-      metode,
-      sumber_data: sumber,
+      nama: '',
+      nim: '',
+      judul: titles[chosen],
+      masalah: [secText('latar'), secText('rumusan')].filter(Boolean).join('\n\n'),
+      tujuan: secText('tujuan'),
+      metode: draft
+        .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
+        .map((s) => `${s.label}: ${s.text}`)
+        .join('\n'),
+      sumber_data: [],
       skor: analysis.overall,
-      ringkasan: `${analysis.grade} — ${analysis.dimensions
-        .map((d) => `${d.label} ${d.score}`)
-        .join(' · ')}`,
+      ringkasan: `MENUNGGU VALIDASI — ${jenis === 'pkm' ? pkmType : 'TA'} — ${analysis.areas[0]?.short ?? ''} — ${ide.trim().slice(0, 140)}`,
       analisis: analysis,
     });
-    setSaveState(
-      res.ok
-        ? res.channel === 'supabase'
-          ? tr.pm.savedServer
-          : tr.pm.savedLocal
-        : `${tr.pm.saveFailed}: ${res.error}`,
-    );
-  };
-
-  const kirimRingkasan = () => {
-    if (!analysis) return;
-    const text = buildShareText({ nama, nim, jenis, judul }, analysis);
-    window.open(
-      `https://wa.me/6281293047571?text=${encodeURIComponent(text)}`,
-      '_blank',
-      'noopener',
-    );
-  };
-
-  const unduhDokumen = async (format: 'pdf' | 'docx') => {
-    const items = await listSubmissions();
-    if (items.length === 0) {
-      setDownloadMsg(
-        tr.pm.noData,
-      );
-      return;
+    if (res.ok) {
+      setSubmittedId(res.id);
+      setSubmitMsg(tr.pm.flowPending);
+    } else {
+      setSubmitMsg(`${tr.pm.saveFailed}: ${res.error}`);
     }
-    if (format === 'pdf') exportSubmissionsPdf(items);
-    else exportSubmissionsDocx(items);
-    setDownloadMsg(
-      `${format === 'pdf' ? 'PDF' : 'DOCX'} (${items.length} ${locale === 'en' ? 'drafts' : 'draf'}) ${tr.pm.downloaded}`,
-    );
-    window.setTimeout(() => setDownloadMsg(null), 4000);
   };
 
-  const dimensi = analysis?.dimensions ?? [];
-  const radarAxes = dimensi.map((d) => ({
-    label: (DIM_LABEL[d.key]?.[locale] ?? d.label).split(' ')[0],
-    value: d.score,
-  }));
+  const loadQueue = async () => {
+    const items = await listSubmissions();
+    setQueue(items);
+    setQueueLoaded(true);
+    if (submittedId) {
+      const mine = items.find((x) => x.id === submittedId);
+      if (mine) setSubmitMsg(statusMessage(submissionStatus(mine)));
+    }
+  };
+
+  const statusMessage = (s: SubmissionStatus) =>
+    s === 'approved' ? tr.pm.flowApproved : s === 'rejected' ? tr.pm.flowRejected : tr.pm.flowPending;
+
+  const decide = async (item: StoredSubmission, status: SubmissionStatus) => {
+    setDecidingId(item.id);
+    await setSubmissionStatus(item.id, status);
+    await loadQueue();
+    setDecidingId(null);
+  };
+
+  const reset = () => {
+    setIde('');
+    setAnalysis(null);
+    setTitles([]);
+    setChosen(null);
+    setDraft(null);
+    setError(null);
+    setSubmittedId(null);
+    setSubmitMsg(null);
+  };
+
+  const areaShort = analysis?.areas[0]?.short ?? '';
+  const scopusQuery = chosen !== null
+    ? titles[chosen].replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 6).join(' ')
+    : '';
+  const draftText = draft && chosen !== null
+    ? `${titles[chosen]}\n\n${draft.map((s) => `${s.label}\n${s.text}`).join('\n\n')}`
+    : '';
+  const stepIcons = [Lightbulb, FileText, Sparkles, ShieldCheck];
 
   return (
-    <section id="pembimbingan" className="defer-render py-20 sm:py-24 bg-surface">
+    <section id="pembimbingan" className="defer-render bg-surface py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="text-xs font-bold tracking-widest text-ember">
-          {tr.pm.eyebrow}
-        </p>
-        <h2 className="mt-2 max-w-3xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          {tr.pm.title}
-        </h2>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy-muted sm:text-base">
-          {tr.pm.intro}
-        </p>
+        <p className="text-xs font-bold tracking-widest text-ember">{tr.pm.eyebrow}</p>
+        <h2 className="mt-2 max-w-3xl text-3xl font-bold tracking-tight text-navy sm:text-4xl">{tr.pm.title}</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy-muted sm:text-base">{tr.pm.flowIntro}</p>
 
-        {/* tiga langkah */}
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title }, i) => (
-            <div
-              key={title}
-              className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
-              <span className="absolute right-4 top-4 font-mono text-[11px] font-bold text-navy-muted/50">
-                0{i + 1}
-              </span>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand">
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
-              <h3 className="mt-4 text-sm font-bold text-navy">{tr.pm.steps[i].title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-navy-muted">
-                {tr.pm.steps[i].desc}
-              </p>
-            </div>
-          ))}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {tr.pm.flowSteps.map((title, i) => {
+            const Icon = stepIcons[i];
+            return (
+              <div key={title} className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                <span className="absolute right-4 top-4 font-mono text-[11px] font-bold text-navy-muted/50">
+                  0{i + 1}
+                </span>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 text-sm font-bold text-navy">{title}</h3>
+              </div>
+            );
+          })}
         </div>
 
-        {/* ── Formulir ───────────────────────────────────────── */}
+        {/* Langkah 1 — ide saja */}
         <div className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-surface-strong px-6 py-4">
             <div className="flex items-center gap-2.5">
-              <FileText className="h-4 w-4 text-brand" aria-hidden />
-              <h3 className="text-sm font-bold text-navy">{tr.pm.formTitle}</h3>
+              <Lightbulb className="h-4 w-4 text-brand" aria-hidden />
+              <h3 className="text-sm font-bold text-navy">{tr.pm.flowIdeaLabel}</h3>
             </div>
             <div className="flex rounded-full border border-gray-200 bg-white p-1">
               {(
@@ -268,9 +429,7 @@ export default function Pembimbingan() {
                   onClick={() => setJenis(k)}
                   aria-pressed={jenis === k}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                    jenis === k
-                      ? 'bg-brand text-white shadow-sm'
-                      : 'text-navy-muted hover:text-navy'
+                    jenis === k ? 'bg-brand text-white shadow-sm' : 'text-navy-muted hover:text-navy'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden />
@@ -279,187 +438,156 @@ export default function Pembimbingan() {
               ))}
             </div>
           </div>
-
-          <div className="grid gap-5 p-6 md:grid-cols-2">
-            <div className="grid gap-5 sm:grid-cols-2 md:col-span-2">
-              <div>
-                <label className={labelCls} htmlFor="pm-nama">{tr.pm.namaLabel}</label>
-                <input
-                  id="pm-nama"
-                  className={`${fieldCls} mt-1.5`}
-                  value={nama}
-                  onChange={(e) => setNama(e.target.value)}
-                  placeholder={tr.pm.namaPh}
-                  autoComplete="name"
-                />
+          {jenis === 'ta' ? (
+            <p className="mx-6 mt-5 flex items-start gap-2 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-[11px] leading-relaxed text-brand-800">
+              <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              {tr.pm.flowTaTemplateNote}
+            </p>
+          ) : (
+            <div className="mx-6 mt-5">
+              <p className={labelCls}>{tr.pm.flowPkmTypeLabel}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={tr.pm.flowPkmTypeLabel}>
+                {PKM_TYPES.map((t) => {
+                  const on = pkmType === t.code;
+                  return (
+                    <button
+                      key={t.code}
+                      type="button"
+                      onClick={() => setPkmType(t.code)}
+                      aria-pressed={on}
+                      title={t.name}
+                      className={`rounded-full border px-3 py-1.5 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                        on
+                          ? 'border-brand bg-brand text-white shadow-sm'
+                          : 'border-gray-200 bg-white text-navy-muted hover:border-brand/40 hover:text-navy'
+                      }`}
+                    >
+                      {t.code} — {t.name}
+                    </button>
+                  );
+                })}
               </div>
-              <div>
-                <label className={labelCls} htmlFor="pm-nim">{tr.pm.nimLabel}</label>
-                <input
-                  id="pm-nim"
-                  className={`${fieldCls} mt-1.5`}
-                  value={nim}
-                  onChange={(e) => setNim(e.target.value)}
-                  placeholder={tr.pm.nimPh}
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-2">
-              <label className={labelCls} htmlFor="pm-judul">
-                {tr.pm.judulLabel}
-              </label>
-              <input
-                id="pm-judul"
-                className={`${fieldCls} mt-1.5`}
-                value={judul}
-                onChange={(e) => setJudul(e.target.value)}
-                placeholder={
-                  jenis === 'ta'
-                    ? tr.pm.judulPhTa
-                    : tr.pm.judulPhPkm
-                }
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className={labelCls} htmlFor="pm-masalah">
-                {tr.pm.masalahLabel}
-              </label>
-              <textarea
-                id="pm-masalah"
-                rows={4}
-                className={`${fieldCls} mt-1.5 resize-y`}
-                value={masalah}
-                onChange={(e) => setMasalah(e.target.value)}
-                placeholder={tr.pm.masalahPh}
-              />
-            </div>
-
-            <div>
-              <label className={labelCls} htmlFor="pm-tujuan">
-                {tr.pm.tujuanLabel}
-              </label>
-              <textarea
-                id="pm-tujuan"
-                rows={4}
-                className={`${fieldCls} mt-1.5 resize-y`}
-                value={tujuan}
-                onChange={(e) => setTujuan(e.target.value)}
-                placeholder={tr.pm.tujuanPh}
-              />
-            </div>
-
-            <div>
-              <label className={labelCls} htmlFor="pm-metode">
-                {tr.pm.metodeLabel}
-              </label>
-              <textarea
-                id="pm-metode"
-                rows={4}
-                className={`${fieldCls} mt-1.5 resize-y`}
-                value={metode}
-                onChange={(e) => setMetode(e.target.value)}
-                placeholder={tr.pm.metodePh}
-              />
-            </div>
-
-            {/* pilihan database / sumber data */}
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-brand" aria-hidden />
-                <span className={labelCls}>
-                  {tr.pm.sumberTitle}
-                </span>
-                <span className="ml-auto font-mono text-[11px] font-bold text-navy-muted">
-                  {sumber.length} {tr.pm.dipilih}
-                </span>
-              </div>
-              <div className="mt-3 space-y-3">
-                {KIND_ORDER.map((kind) => (
-                  <div key={kind}>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-navy-muted/70">
-                      {KIND_LABEL[kind]}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {grouped[kind].map((s) => {
-                        const on = sumber.includes(s.id);
-                        return (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => toggleSumber(s.id)}
-                            aria-pressed={on}
-                            title={s.best}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
-                              on
-                                ? 'border-brand bg-brand text-white'
-                                : 'border-gray-200 bg-white text-navy-muted hover:border-brand/40 hover:text-navy'
-                            }`}
-                          >
-                            {s.name}
-                            {s.state === 'bot-block' && (
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-white/70' : 'bg-emerald-500'}`}
-                                aria-hidden
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-navy-muted">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-                {tr.pm.verifiedNote}
+              <p className="mt-2 text-[11px] text-navy-muted">
+                {tr.pm.flowPkmSource}{' '}
+                <a
+                  href="https://simbelmawa.kemdiktisaintek.go.id/portal/unduh/panduan-pkm-2026/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-brand underline-offset-4 hover:underline"
+                >
+                  Panduan PKM 2026
+                  <ExternalLink className="ml-0.5 inline h-3 w-3" aria-hidden />
+                </a>
               </p>
             </div>
-          </div>
-
-          {errors.length > 0 && (
-            <div className="mx-6 mb-5 flex items-start gap-2.5 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-              <ul className="space-y-1 text-xs font-medium text-navy">
-                {errors.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
-            </div>
           )}
-
+          <div className="p-6">
+            <label className={labelCls} htmlFor="pm-ide">{tr.pm.flowIdeaLabel}</label>
+            <textarea
+              id="pm-ide"
+              rows={4}
+              className={`${fieldCls} mt-1.5 resize-y`}
+              value={ide}
+              onChange={(e) => setIde(e.target.value)}
+              placeholder={tr.pm.flowIdeaPh}
+            />
+            <p className="mt-2 text-[11px] leading-snug text-navy-muted">{tr.pm.flowIdeaHint}</p>
+            {error && (
+              <p className="mt-3 flex items-start gap-2 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-xs font-medium text-navy" role="alert">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+                {error}
+              </p>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 bg-surface-strong px-6 py-4">
             <button
               type="button"
-              onClick={runAnalysis}
+              onClick={generateTitles}
               disabled={busy}
               className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <Sparkles className="h-4 w-4" aria-hidden />
-              )}
-              {busy ? tr.pm.analyzing : tr.pm.analyze}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
+              {busy ? tr.pm.analyzing : tr.pm.flowGenTitles}
             </button>
-            <p className="text-[11px] leading-snug text-navy-muted">
-              {tr.pm.analyzeNote}
-            </p>
+            <p className="text-[11px] leading-snug text-navy-muted">{tr.pm.analyzeNote}</p>
           </div>
         </div>
 
-        {/* ── Dashboard hasil ────────────────────────────────── */}
-        {analysis && (
-          <div id="hasil-analisis" className="mt-8 scroll-mt-24">
+        {/* Langkah 2 — rekomendasi judul */}
+        {titles.length > 0 && (
+          <div id="pm-titles" className="mt-8 scroll-mt-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-navy">
+                <Lightbulb className="h-4 w-4 text-ember" aria-hidden />
+                {tr.pm.flowChooseTitle}
+                {areaShort && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand">{areaShort}</span>}
+              </h3>
+              {llmEnabled && (
+                <button
+                  type="button"
+                  onClick={runLlm}
+                  disabled={llmBusy}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 px-3 py-1.5 text-[11px] font-bold text-brand transition hover:bg-brand/10 disabled:opacity-60"
+                >
+                  {llmBusy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> : <Sparkles className="h-3 w-3" aria-hidden />}
+                  {tr.pm.llmRefine}
+                </button>
+              )}
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-3" role="radiogroup" aria-label={tr.pm.flowChooseTitle}>
+              {titles.slice(0, 3).map((t, i) => {
+                const selected = chosen === i;
+                return (
+                  <button
+                    key={`${t}-${i}`}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => chooseTitle(i)}
+                    className={`flex flex-col rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                      selected
+                        ? 'border-brand bg-brand/5 shadow-sm ring-2 ring-brand/20'
+                        : 'border-gray-100 bg-surface hover:border-brand/40'
+                    }`}
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] font-bold text-navy-muted">{tr.pm.option} {i + 1}</span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700 shadow-sm">
+                        {analysis?.titles[i]?.fit ?? analysis?.overall ?? ''} {tr.pm.fitWord}
+                      </span>
+                    </span>
+                    <span className="mt-2.5 flex-1 text-sm font-semibold leading-snug text-navy">{t}</span>
+                    {selected && (
+                      <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand">
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {tr.pm.flowDraftTitle}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Langkah 3 — draf awal + Scopus AI */}
+        {draft && chosen !== null && (
+          <div id="pm-draft" className="mt-8 scroll-mt-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-surface-strong px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <Target className="h-4 w-4 text-brand" aria-hidden />
+                <FileText className="h-4 w-4 text-brand" aria-hidden />
                 <h3 className="text-sm font-bold text-navy">
-                  {tr.pm.dashboard} — {jenis === 'ta' ? tr.pm.taWord : 'PKM'}
+                  {tr.pm.flowDraftTitle} — {titles[chosen]}
                 </h3>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => copy(draftText, 'draft')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-navy transition hover:border-brand/40"
+                >
+                  {copied === 'draft' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                  {copied === 'draft' ? tr.pm.copied : tr.pm.copySummary}
+                </button>
                 <button
                   type="button"
                   onClick={reset}
@@ -468,424 +596,186 @@ export default function Pembimbingan() {
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden />
                   {tr.pm.redo}
                 </button>
-                <button
-                  type="button"
-                  onClick={simpan}
-                  disabled={saveState === 'saving'}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-navy px-3.5 py-2 text-xs font-bold text-white transition hover:bg-navy-light disabled:opacity-60"
-                >
-                  {saveState === 'saving' ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" aria-hidden />
-                  )}
-                  {tr.pm.sendReview}
-                </button>
               </div>
             </div>
-
-            {saveState && saveState !== 'saving' && (
-              <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-                {saveState}
+            <div className="space-y-5 p-6">
+              <p className="flex items-start gap-2 text-[11px] leading-snug text-navy-muted">
+                <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
+                {tr.pm.flowEditableNote}
               </p>
-            )}
-
-            {/* ringkasan atas */}
-            <div className="mt-4 grid gap-4 lg:grid-cols-3">
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <Gauge
-                  value={analysis.overall}
-                  label={analysis.grade}
-                  sub={`${locale === 'en' ? 'Draft' : 'Draf'} ${jenis === 'ta' ? tr.pm.taWord : 'PKM'} · ${analysis.stats.jumlahSumber} ${tr.pm.sourcesWord}` }
-                />
-              </div>
-
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-brand" aria-hidden />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    {tr.pm.fiveDims}
-                  </h4>
-                </div>
-                <div className="mt-2">
-                  <Radar axes={radarAxes} size={240} />
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-brand" aria-hidden />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    {tr.pm.researchFit}
-                  </h4>
-                </div>
-                <div className="mt-5 space-y-4">
-                  {analysis.areas.map((a) => (
-                    <BarRow
-                      key={a.id}
-                      label={a.short}
-                      value={a.score}
-                      color={a.color}
-                      hint={
-                        a.matched.length
-                          ? `${a.matched.length} ${locale === 'en' ? 'terms detected' : locale === 'ms' ? 'istilah dikesan' : 'istilah terdeteksi'}`
-                          : locale === 'en' ? 'no term overlap yet' : locale === 'ms' ? 'belum ada pertindihan istilah' : 'belum ada irisan istilah'
-                      }
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* detail dimensi + konsistensi */}
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  {tr.pm.detailTitle}
-                </h4>
-                <ul className="mt-4 space-y-3.5">
-                  {dimensi.map((d) => (
-                    <li key={d.key}>
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-xs font-bold text-navy">
-                          {DIM_LABEL[d.key]?.[locale] ?? d.label}
-                          <span className="ml-1.5 font-mono text-[10px] font-normal text-navy-muted">
-                            {locale === 'en' ? 'weight' : locale === 'ms' ? 'wajaran' : 'bobot'} {Math.round(d.weight * 100)}%
-                          </span>
-                        </span>
-                        <span className="font-mono text-xs font-bold text-navy-muted">
-                          {d.score}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-strong">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(2, d.score)}%`,
-                            backgroundColor:
-                              d.score >= 70
-                                ? '#15803D'
-                                : d.score >= 50
-                                  ? '#9C4A2E'
-                                  : '#B6252A',
-                          }}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] leading-snug text-navy-muted">
-                        {d.note}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  {tr.pm.consistencyTitle}
-                </h4>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold tracking-tight text-navy">
-                    {analysis.consistency.overlap}
-                    <span className="text-lg font-bold text-navy-muted">%</span>
-                  </span>
-                  <span className="text-xs font-semibold text-navy-muted">
-                    {tr.pm.overlapLabel}{' '}
-                    <strong className="text-navy">
-                      {analysis.consistency.score}
-                    </strong>
-                  </span>
-                </p>
-                {analysis.consistency.issues.length === 0 ? (
-                  <p className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-50 px-3.5 py-3 text-xs font-medium text-emerald-800">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                    {tr.pm.consistencyOk}
-                  </p>
-                ) : (
-                  <ul className="mt-3 space-y-2">
-                    {analysis.consistency.issues.map((i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 rounded-xl bg-surface-strong px-3.5 py-2.5 text-xs leading-snug text-navy"
-                      >
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ember" aria-hidden />
-                        {i}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="mt-4 border-t border-gray-100 pt-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-navy-muted">
-                    {tr.pm.detectedTerms}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {analysis.matchedTerms.length ? (
-                      analysis.matchedTerms.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-semibold text-brand"
-                        >
-                          {t}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-[11px] text-navy-muted">
-                        {tr.pm.noTerms}
-                      </span>
-                    )}
-                  </div>
-                  {analysis.missingTerms.length > 0 && (
-                    <>
-                      <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-navy-muted">
-                        {tr.pm.missingTerms}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {analysis.missingTerms.map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-full border border-dashed border-gray-300 px-2.5 py-1 text-[11px] font-medium text-navy-muted"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* judul alternatif */}
-            <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-ember" aria-hidden />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                    {tr.pm.titleSuggestions}
-                  </h4>
-                </div>
-                {llmEnabled && (
+              {draft.map((sec, idx) => (
+                <section key={sec.key}>
+                  <label className={labelCls} htmlFor={`pm-sec-${idx}`}>{sec.label}</label>
+                  <textarea
+                    id={`pm-sec-${idx}`}
+                    rows={3}
+                    className={`${fieldCls} mt-1.5 resize-y`}
+                    value={sec.text}
+                    onChange={(e) =>
+                      setDraft((prev) =>
+                        prev ? prev.map((s, j) => (j === idx ? { ...s, text: e.target.value } : s)) : prev,
+                      )
+                    }
+                  />
+                </section>
+              ))}
+              <div className="rounded-2xl bg-navy p-5 text-white">
+                <p className="text-sm font-bold">{tr.pm.flowScopusAi}</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/75">{tr.pm.flowScopusNote}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <code className="rounded-lg bg-white/10 px-3 py-1.5 font-mono text-[11px] text-gold-soft">{scopusQuery}</code>
                   <button
                     type="button"
-                    onClick={runLlm}
-                    disabled={llmBusy}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 px-3 py-1.5 text-[11px] font-bold text-brand transition hover:bg-brand/10 disabled:opacity-60"
+                    onClick={() => copy(scopusQuery, 'scopus')}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/10"
                   >
-                    {llmBusy ? (
-                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
-                    ) : (
-                      <Sparkles className="h-3 w-3" aria-hidden />
-                    )}
-                    {tr.pm.llmRefine}
+                    {copied === 'scopus' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                    {copied === 'scopus' ? tr.pm.copied : tr.pm.copyTitle}
                   </button>
-                )}
-              </div>
-
-              <ol className="mt-4 grid gap-3 md:grid-cols-3">
-                {[...(llmTitles ?? []), ...analysis.titles.map((t) => t.title)]
-                  .slice(0, 3)
-                  .map((t, i) => {
-                    const fit = analysis.titles[i]?.fit ?? analysis.overall;
-                    return (
-                      <li
-                        key={`${t}-${i}`}
-                        className="flex flex-col rounded-xl border border-gray-100 bg-surface p-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[10px] font-bold text-navy-muted">
-                            {tr.pm.option} {i + 1}
-                          </span>
-                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700 shadow-sm">
-                            {fit} {tr.pm.fitWord}
-                          </span>
-                        </div>
-                        <p className="mt-2.5 flex-1 text-sm font-semibold leading-snug text-navy">
-                          {t}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => copy(t, `t-${i}`)}
-                          className="mt-3 inline-flex items-center gap-1.5 self-start rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold text-navy-muted shadow-sm transition hover:text-brand"
-                        >
-                          {copied === `t-${i}` ? (
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" aria-hidden />
-                          ) : (
-                            <Copy className="h-3 w-3" aria-hidden />
-                          )}
-                          {copied === `t-${i}` ? tr.pm.copied : tr.pm.copyTitle}
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ol>
-
-              {llmTitles !== null && llmTitles.length === 0 && (
-                <p className="mt-3 text-[11px] text-navy-muted">
-                  {tr.pm.llmOffNote}
-                </p>
-              )}
-            </div>
-
-            {/* sumber data direkomendasikan */}
-            <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-brand" aria-hidden />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                  {tr.pm.sourceRecTitle}
-                </h4>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {analysis.recommendedSources.map(({ source, reason }) => (
                   <a
-                    key={source.id}
-                    href={source.url}
+                    href={SCOPUS_AI_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col rounded-xl border border-gray-100 bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-bold text-navy group-hover:text-brand">
-                        {source.name}
-                      </span>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 shrink-0 text-navy-muted group-hover:text-brand"
-                        aria-hidden
-                      />
-                    </div>
-                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-navy-muted/80">
-                      {source.keeper}
-                    </p>
-                    <p className="mt-2 flex-1 text-[11px] leading-snug text-navy-muted">
-                      {reason}
-                    </p>
-                    <p className="mt-2 font-mono text-[10px] text-emerald-700">
-                      ✓ {tr.pm.verifiedOn} {source.verified}
-                    </p>
+                    Scopus AI
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </a>
-                ))}
+                </div>
               </div>
             </div>
-
-            {/* tindakan perbaikan */}
-            <div className="mt-4 overflow-hidden rounded-2xl border border-navy/80 bg-navy text-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-                <span className="inline-flex items-center gap-2 text-sm font-bold">
-                  <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden />
-                  {tr.pm.actionOrder}
-                </span>
-                <span className="font-mono text-[10px] tracking-wider text-white/50">
-                  {analysis.actions.length} {tr.pm.stepsWord}
-                </span>
-              </div>
-              <ol className="divide-y divide-white/8 px-6">
-                {analysis.actions.map((a, i) => (
-                  <li key={a.text} className="flex items-start gap-3 py-3.5">
-                    <span className="mt-0.5 font-mono text-[11px] font-bold text-white/40">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <div className="flex-1">
-                      <span
-                        className={`mr-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          a.priority === 'tinggi'
-                            ? 'bg-brand text-white'
-                            : a.priority === 'sedang'
-                              ? 'bg-ember text-white'
-                              : 'bg-white/15 text-white/80'
-                        }`}
-                      >
-                        {locale === 'en' ? (a.priority === 'tinggi' ? 'high' : a.priority === 'sedang' ? 'medium' : 'low') : a.priority}
-                      </span>
-                      <span className="text-sm leading-relaxed text-white/85">
-                        {a.text}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <div className="flex flex-wrap items-center gap-3 border-t border-white/10 bg-white/5 px-6 py-4">
+            <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 bg-surface-strong px-6 py-4">
+              <button
+                type="button"
+                onClick={submitValidation}
+                disabled={submitMsg === 'saving'}
+                className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitMsg === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
+                {tr.pm.flowSubmitValidation}
+              </button>
+              {submittedId && (
                 <button
                   type="button"
-                  onClick={kirimRingkasan}
-                  className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700"
+                  onClick={loadQueue}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-navy transition hover:border-brand/40"
                 >
-                  <Send className="h-3.5 w-3.5" aria-hidden />
-                  {tr.pm.waSend}
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+                  {tr.pm.flowLoadQueue}
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    copy(buildShareText({ nama, nim, jenis, judul }, analysis), 'all')
-                  }
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
-                >
-                  {copied === 'all' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" aria-hidden />
-                  )}
-                  {copied === 'all' ? tr.pm.copied : tr.pm.copySummary}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => unduhDokumen('pdf')}
-                  title={tr.pm.downloadPdfTitle}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
-                >
-                  <FileText className="h-3.5 w-3.5" aria-hidden />
-                  {tr.pm.downloadPdf}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => unduhDokumen('docx')}
-                  title={tr.pm.downloadDocxTitle}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                  {tr.pm.downloadDocx}
-                </button>
-                {downloadMsg && (
-                  <span className="w-full text-[11px] font-medium text-emerald-300">
-                    {downloadMsg}
-                  </span>
-                )}
-                <span className="ml-auto font-mono text-[10px] text-white/40">
-                  {supabaseEnabled ? tr.pm.serverActive : tr.pm.localStorage}
-                </span>
-              </div>
+              )}
+              {submittedId && <span className="font-mono text-[10px] text-navy-muted">ID {submittedId.slice(0, 8)}…</span>}
             </div>
+            {submitMsg && submitMsg !== 'saving' && (
+              <p className="mx-6 mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium leading-relaxed text-emerald-800" role="status">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {submitMsg}
+              </p>
+            )}
           </div>
         )}
 
-        {/* catatan transparansi */}
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {tr.pm.transparency.map((card, ci) => {
-            const Icon = [ShieldCheck, Target, Sparkles][ci];
-            const title = card.title;
-            const desc = card.desc;
-            return (
-            <div
-              key={title}
-              className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-                <Icon className="h-4 w-4" aria-hidden />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-navy">{title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-navy-muted">
-                  {desc}
-                </p>
-              </div>
+        {/* Panel validasi dosen */}
+        <div className="mt-8 rounded-2xl border border-navy/70 bg-navy p-6 text-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 text-sm font-bold">
+                <ShieldCheck className="h-4 w-4 text-gold-soft" aria-hidden />
+                {tr.pm.flowLecturerTitle}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-white/70">{tr.pm.flowLecturerHint}</p>
             </div>
-            );
-          })}
+            <button
+              type="button"
+              onClick={loadQueue}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+              {tr.pm.flowLoadQueue}
+            </button>
+          </div>
+          {queueLoaded && queue.length === 0 && (
+            <p className="mt-4 text-xs text-white/70">{tr.pm.flowNoQueue}</p>
+          )}
+          <ul className="mt-4 divide-y divide-white/10">
+            {queue.map((item) => {
+              const st = submissionStatus(item);
+              const badge =
+                st === 'approved'
+                  ? 'bg-emerald-500/20 text-emerald-200'
+                  : st === 'rejected'
+                    ? 'bg-red-500/20 text-red-200'
+                    : 'bg-amber-500/20 text-amber-200';
+              const badgeIcon =
+                st === 'approved' ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                ) : st === 'rejected' ? (
+                  <XCircle className="h-3.5 w-3.5" aria-hidden />
+                ) : (
+                  <Hourglass className="h-3.5 w-3.5" aria-hidden />
+                );
+              const badgeLabel =
+                st === 'approved' ? tr.pm.flowStatusApproved : st === 'rejected' ? tr.pm.flowStatusRejected : tr.pm.flowStatusPending;
+              return (
+                <li key={item.id} className="flex flex-col gap-2.5 py-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold leading-snug">
+                      {item.judul}{' '}
+                      <span className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase">
+                        {item.jenis === 'ta' ? tr.pm.taWord : 'PKM'}
+                      </span>
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/70">{item.ringkasan}</p>
+                    <p className="mt-1 font-mono text-[10px] text-white/40">
+                      {item.id.slice(0, 8)}… · {new Date(item.created_at).toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID')}
+                    </p>
+                  </div>
+                  <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${badge}`}>
+                    {badgeIcon}
+                    {badgeLabel}
+                  </span>
+                  {st === 'pending' && (
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={decidingId === item.id}
+                        onClick={() => decide(item, 'approved')}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                        {tr.pm.flowApprove}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={decidingId === item.id}
+                        onClick={() => decide(item, 'rejected')}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/10 disabled:opacity-60"
+                      >
+                        <XCircle className="h-3.5 w-3.5" aria-hidden />
+                        {tr.pm.flowReject}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {submittedId && analysis && (
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = buildShareText({ nama: '', nim: '', jenis, judul: titles[chosen ?? 0] }, analysis);
+                  window.open(`https://wa.me/6281293047571?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden />
+                {tr.pm.waSend}
+              </button>
+            </div>
+          )}
         </div>
-
-        <p className="mt-6 flex items-center gap-1.5 text-[11px] text-navy-muted">
-          <ArrowRight className="h-3.5 w-3.5 text-brand" aria-hidden />
-          {tr.pm.threeAreas}{' '}
-          {AREAS.map((a) => a.short).join(' · ')}
-        </p>
       </div>
     </section>
   );

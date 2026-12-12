@@ -153,6 +153,61 @@ export async function listSubmissions(): Promise<StoredSubmission[]> {
   return lokal;
 }
 
+export type SubmissionStatus = 'approved' | 'rejected' | 'pending';
+
+const STATUS_TAG: Record<SubmissionStatus, string> = {
+  approved: 'VALIDASI:DISETUJUI',
+  rejected: 'VALIDASI:DITOLAK',
+  pending: 'MENUNGGU VALIDASI',
+};
+
+/** Status validasi dosen dibaca dari awalan ringkasan (kompatibel data lama). */
+export function submissionStatus(item: StoredSubmission): SubmissionStatus {
+  if (item.ringkasan.startsWith('VALIDASI:DISETUJUI')) return 'approved';
+  if (item.ringkasan.startsWith('VALIDASI:DITOLAK')) return 'rejected';
+  return 'pending';
+}
+
+function withStatus(ringkasan: string, status: SubmissionStatus): string {
+  const clean = ringkasan.replace(
+    /^(VALIDASI:DISETUJUI|VALIDASI:DITOLAK|MENUNGGU VALIDASI) — /,
+    '',
+  );
+  return `${STATUS_TAG[status]} — ${clean}`;
+}
+
+/** Tetapkan status validasi dosen. Supabase bila tersedia, lalu lokal. */
+export async function setSubmissionStatus(
+  id: string,
+  status: SubmissionStatus,
+): Promise<boolean> {
+  const client = await getClient();
+  if (client) {
+    try {
+      const { data, error } = await client
+        .from('proposal_submissions')
+        .select('ringkasan')
+        .eq('id', id)
+        .single();
+      if (!error && data?.ringkasan) {
+        const { error: upErr } = await client
+          .from('proposal_submissions')
+          .update({ ringkasan: withStatus(data.ringkasan as string, status) })
+          .eq('id', id);
+        if (!upErr) return true;
+      }
+    } catch {
+      /* lanjut ke lokal */
+    }
+  }
+  const items = readLocal();
+  const idx = items.findIndex((x) => x.id === id);
+  if (idx < 0) return false;
+  items[idx] = { ...items[idx], ringkasan: withStatus(items[idx].ringkasan, status) };
+  writeLocal(items);
+  return true;
+}
+
 /** Unduh semua submission sebagai file JSON. */
 export function exportSubmissions(items: StoredSubmission[]): void {
   const blob = new Blob([JSON.stringify(items, null, 2)], {
