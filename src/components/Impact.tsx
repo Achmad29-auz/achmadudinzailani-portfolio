@@ -1,4 +1,5 @@
 import { useLang } from '@/i18n/LanguageContext';
+import { ImpactFlow } from './FlowDiagrams';
 
 const PROJECTS = ['TanyaKampus', 'LayananCerdas', 'SahabatTenang-ID/MY', 'UMKM Co-Pilot'];
 
@@ -13,16 +14,21 @@ export default function Impact() {
           {t.impact.title}
         </h2>
 
-        <figure className="mx-auto mt-10 max-w-2xl">
-          <img
-            src={`${import.meta.env.BASE_URL}images/infografik-dampak.jpg`}
-            alt={t.impact.title}
-            width={1080}
-            height={1350}
-            loading="lazy"
-            aria-describedby="dampak-infografik-desc"
-            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.45)]"
-          />
+        <figure className="mx-auto mt-10 max-w-3xl">
+          <div className="telkom-cover rounded-3xl border border-brand-100 p-4 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.45)] sm:p-6">
+            <ImpactFlow
+              labels={{
+                research: t.impact.flowResearch,
+                prototype: t.impact.flowPrototype,
+                validation: t.impact.flowValidation,
+                downstream: t.impact.flowDownstream,
+              }}
+              title={t.impact.title}
+              descId="dampak-infografik-desc"
+              pauseLabel={t.impact.flowPause}
+              playLabel={t.impact.flowPlay}
+            />
+          </div>
           <figcaption id="dampak-infografik-desc" className="sr-only">
             {longDesc}
           </figcaption>

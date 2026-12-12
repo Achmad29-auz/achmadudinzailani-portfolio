@@ -36,6 +36,7 @@ import {
 } from '@/data/roadmap';
 import { ROADMAP_LOCALES } from '@/data/roadmapLocales';
 import { useLang } from '@/i18n/LanguageContext';
+import { RoadmapFlow } from './FlowDiagrams';
 
 const PILLAR_ICON: Record<RoadmapPillarId, typeof FlaskConical> = {
   riset: FlaskConical,
@@ -292,15 +293,15 @@ export default function Roadmap() {
           {t.roadmapUi.introAfter}
         </p>
 
-        <figure className="mx-auto mt-10 max-w-2xl">
-          <img
-            src={`${import.meta.env.BASE_URL}images/infografik-roadmap.jpg`}
-            alt={t.roadmapUi.title}
-            width={1080}
-            height={1350}
-            loading="lazy"
-            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.45)]"
-          />
+        <figure className="mx-auto mt-10 max-w-xl">
+          <div className="telkom-cover rounded-3xl border border-brand-100 p-4 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.45)] sm:p-6">
+            <RoadmapFlow
+              items={years.map((y) => ({ year: y.year, short: y.short, color: y.color }))}
+              title={t.roadmapUi.title}
+              pauseLabel={t.impact.flowPause}
+              playLabel={t.impact.flowPlay}
+            />
+          </div>
         </figure>
 
         <div className="mt-10 rounded-2xl border border-gray-200 bg-surface p-4 shadow-sm sm:p-6">
