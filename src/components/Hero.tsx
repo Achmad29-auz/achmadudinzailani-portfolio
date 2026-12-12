@@ -1,109 +1,149 @@
-﻿import { ArrowDownRight, Mail } from 'lucide-react';
+﻿import { ArrowUpRight, Brain, Building2, Globe, Linkedin, Mail, MapPin } from 'lucide-react';
 import { ScholarIcon } from './BrandIcons';
 import { LINKS } from '@/data/content';
 import { useLang } from '@/i18n/LanguageContext';
 
+const PROFILE_LINKS = [
+  { label: 'ORCID', href: LINKS.orcid },
+  { label: 'Scopus', href: LINKS.scopus },
+  { label: 'SINTA', href: LINKS.sinta },
+];
+
 export default function Hero() {
   const { t } = useLang();
+  const quickFacts = [
+    { icon: MapPin, label: t.hero.locLabel, value: t.hero.locValue },
+    { icon: Building2, label: t.hero.campusLabel, value: t.hero.campusValue },
+    { icon: Brain, label: t.hero.focusLabel, value: t.hero.focusValue },
+    { icon: Globe, label: t.hero.collabLabel, value: t.hero.collabValue },
+  ];
+
   return (
-    <section
-      id="hero"
-      className="relative overflow-hidden bg-gradient-to-b from-[#FFF1F2] via-surface to-surface"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-brand/5 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-40 -left-24 h-72 w-72 rounded-full bg-ember/5 blur-3xl"
-      />
+    <section id="hero" className="relative bg-surface">
+      {/* Cover institusional Telkom */}
+      <div className="telkom-cover relative h-44 overflow-hidden border-b-4 border-gold sm:h-52" aria-hidden />
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <div>
-            <img
-              src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta.png`}
-              alt="Logo Telkom University Kampus Jakarta"
-              className="h-12 w-auto sm:h-14"
-              width={1200}
-              height={493}
-              loading="eager"
-            />
+      <div className="relative z-10 mx-auto -mt-24 max-w-6xl px-4 pb-16 sm:-mt-28 sm:px-6">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+          {/* Kartu profil */}
+          <article className="rounded-3xl border border-gray-200 bg-white px-6 pb-8 shadow-[0_24px_60px_-28px_rgba(56,10,14,0.35)] sm:px-8">
+            <div className="-mt-10 flex items-start justify-between gap-4 sm:-mt-12">
+              <img
+                src={`${import.meta.env.BASE_URL}achmad-udin-zailani.jpg`}
+                alt="Foto Achmad Udin Zailani"
+                className="h-28 w-28 rounded-2xl object-cover object-[50%_18%] shadow-lg ring-4 ring-white sm:h-36 sm:w-36"
+                width={144}
+                height={144}
+                loading="eager"
+              />
+              <img
+                src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta.png`}
+                alt="Logo Telkom University Kampus Jakarta"
+                className="mt-12 hidden h-11 w-auto shrink-0 sm:block sm:mt-16 sm:h-14"
+                width={1200}
+                height={493}
+                loading="eager"
+              />
+            </div>
 
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1.5 text-[11px] font-bold tracking-widest text-brand">
-              {t.hero.eyebrow}
+            <p className="mt-5 text-[11px] font-bold tracking-[0.18em] text-brand">{t.hero.eyebrow}</p>
+            <h1 className="mt-2 text-4xl font-semibold leading-[1.08] tracking-tight text-navy sm:text-5xl">
+              Achmad Udin Zailani
+            </h1>
+            <p className="mt-2 text-base font-semibold text-brand-800 sm:text-lg">{t.hero.role}</p>
+
+            <p className="mt-5 max-w-2xl font-display text-xl leading-snug text-navy sm:text-2xl">
+              {t.hero.titlePre}{' '}
+              <span className="font-semibold text-brand-800">{t.hero.titleHighlight}</span>{' '}
+              {t.hero.titlePost}
             </p>
 
-            <div className="mt-6 h-[3px] w-20 rounded-full bg-gradient-to-r from-gold to-brand" aria-hidden />
-
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-[3.4rem]">
-              {t.hero.titlePre}{' '}
-              <span className="italic bg-gradient-to-r from-brand-800 via-brand to-[#ED1E28] bg-clip-text text-transparent">
-                {t.hero.titleHighlight}
-              </span>{' '}
-              {t.hero.titlePost}
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-navy-muted sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-navy-muted">
               {t.hero.introBefore}{' '}
               <span className="font-semibold text-navy">Achmad Udin Zailani</span>
               {t.hero.introAfter}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="#riset"
-                className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
+                href="#kontak"
+                className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                {t.hero.ctaResearch}
-                <ArrowDownRight className="h-4 w-4" aria-hidden />
+                <Mail className="h-4 w-4" aria-hidden />
+                {t.hero.ctaContact}
+              </a>
+              <a
+                href={LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-6 py-3 text-sm font-semibold text-navy transition hover:border-brand/40 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden />
+                LinkedIn
               </a>
               <a
                 href={LINKS.scholar}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-white px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand/5"
+                className="inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-6 py-3 text-sm font-semibold text-navy transition hover:border-brand/40 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 <ScholarIcon className="h-4 w-4" aria-hidden />
                 Google Scholar
               </a>
-              <a
-                href="#kontak"
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-navy-muted transition hover:bg-gray-100"
-              >
-                <Mail className="h-4 w-4" aria-hidden />
-                {t.hero.ctaContact}
-              </a>
             </div>
 
-            <div className="mt-10 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+              {PROFILE_LINKS.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-brand underline-offset-4 transition hover:text-brand-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  {l.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-7 flex flex-wrap gap-2 border-t border-gray-100 pt-5">
               {t.hero.badges.map((b) => (
                 <span
                   key={b}
-                  className="rounded-full bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-navy-muted"
+                  className="rounded-full border border-brand/15 bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand-800"
                 >
                   {b}
                 </span>
               ))}
             </div>
-          </div>
+          </article>
 
-          <div className="relative mx-auto w-full max-w-xs lg:max-w-sm">
-            <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand/10 via-transparent to-ember/10" aria-hidden />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gray-100 bg-surface-strong shadow-[0_30px_60px_-24px_rgba(182,37,42,0.35)] ring-1 ring-brand/15">
-              <img
-                src={`${import.meta.env.BASE_URL}achmad-udin-zailani.jpg`}
-                alt="Foto Achmad Udin Zailani"
-                className="h-full w-full object-cover object-[50%_18%]"
-                loading="eager"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-5 pb-5 pt-16">
-                <p className="text-sm font-semibold text-white">Achmad Udin Zailani, S.Kom., M.Kom.</p>
-                <p className="mt-1 text-xs text-white/85">{t.hero.role}</p>
-              </div>
-            </div>
-          </div>
+          {/* Rel kredibilitas institusional */}
+          <aside className="self-start rounded-3xl bg-navy p-6 text-white shadow-[0_24px_50px_-28px_rgba(46,13,21,0.6)] sm:p-7">
+            <h2 className="font-display text-xl font-semibold">{t.hero.quickTitle}</h2>
+            <div className="mt-2 h-[3px] w-12 rounded-full bg-gold" aria-hidden />
+            <dl className="mt-5 space-y-4">
+              {quickFacts.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-gold-soft">
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div>
+                    <dt className="text-[11px] font-semibold tracking-wider text-white/70">{label}</dt>
+                    <dd className="mt-0.5 text-sm font-semibold leading-snug text-white">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <a
+              href="#riset"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-soft underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+            >
+              {t.hero.ctaResearch}
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+          </aside>
         </div>
       </div>
     </section>

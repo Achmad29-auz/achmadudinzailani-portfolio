@@ -30,7 +30,7 @@ export default function Stats() {
           {stats.map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur"
+              className="rounded-2xl border border-white/10 border-l-4 border-l-gold bg-white/5 p-6 backdrop-blur"
             >
               <div className="flex items-center gap-2 text-white/60">
                 <GraduationCap className="h-4 w-4" aria-hidden />
@@ -38,7 +38,7 @@ export default function Stats() {
                   {s.label}
                 </span>
               </div>
-              <p className="mt-3 text-4xl font-extrabold tracking-tight">
+              <p className="mt-3 font-display text-5xl font-semibold tracking-tight text-white">
                 {s.value}
               </p>
             </div>
@@ -64,7 +64,7 @@ export default function Stats() {
               <div key={year} className="flex flex-1 flex-col items-center gap-2">
                 <span className="text-sm font-extrabold text-white/85">{count}</span>
                 <div
-                  className="w-full rounded-t-lg bg-gradient-to-t from-ember/60 to-ember transition-all duration-500 min-h-[4px]"
+                  className="w-full rounded-t-lg bg-gradient-to-t from-brand-500/80 to-gold transition-all duration-500 min-h-[4px]"
                   style={{ height: `${Math.max((count / MAX) * 100, 3)}%` }}
                   role="img"
                   aria-label={`${year}: ${count} ${t.stats.citationsOf}`}
@@ -83,7 +83,6 @@ export default function Stats() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-ember-light hover:text-white transition-colors"
           >
             {t.stats.viewProfile}
-            <span aria-hidden>→</span>
           </a>
         </div>
       </div>

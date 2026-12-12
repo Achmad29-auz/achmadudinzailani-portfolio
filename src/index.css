@@ -50,6 +50,13 @@ h2 {
   }
 }
 
+/* Cover profil institusional: maroon Telkom dengan pinstripe diagonal halus */
+.telkom-cover {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
+    linear-gradient(120deg, #380a0e 0%, #7c181e 42%, #b6252a 78%, #ed1e28 135%);
+}
+
 /* Garis alir beranimasi untuk visual arah (linimasa, dsb.) */
 @keyframes flow-dash {
   to {

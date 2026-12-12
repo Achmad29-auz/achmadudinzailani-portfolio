@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Menu, X, Handshake, Globe } from 'lucide-react';
 import { NAV_ITEMS } from '@/data/content';
 import { useLang } from '@/i18n/LanguageContext';
@@ -54,16 +54,20 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-50 border-b transition-colors ${
         scrolled
-          ? 'bg-white/90 backdrop-blur border-gray-200 shadow-sm'
+          ? 'bg-white/92 backdrop-blur border-gold/60 shadow-sm'
           : 'bg-white/70 backdrop-blur border-transparent'
       }`}
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-3">
-          <a href="#hero" className="flex items-center gap-2.5 shrink-0">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white text-sm font-extrabold tracking-tight">
-              AZ
-            </span>
+          <a href="#hero" className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-lg">
+            <img
+              src={`${import.meta.env.BASE_URL}logo-telkom-university-jakarta-icon.png`}
+              alt="Ikon Telkom University"
+              className="h-9 w-9 object-contain"
+              width={72}
+              height={72}
+            />
             <span className="hidden sm:block text-sm font-bold text-navy leading-tight">
               Achmad Udin Zailani
               <span className="block text-[11px] font-medium text-navy-muted">
@@ -81,7 +85,7 @@ export default function Navbar() {
             <LanguageSelect compact className="ml-1 shrink-0" />
             <a
               href="#kontak"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-ember px-2.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-800 whitespace-nowrap"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-700 whitespace-nowrap"
             >
               <Handshake className="h-4 w-4" aria-hidden />
               {t.nav.cta}
@@ -119,7 +123,7 @@ export default function Navbar() {
             <a
               href="#kontak"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-ember px-4 py-2.5 text-sm font-semibold text-white"
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white"
             >
               <Handshake className="h-4 w-4" aria-hidden />
               {t.nav.cta}
@@ -130,3 +134,4 @@ export default function Navbar() {
     </header>
   );
 }
+

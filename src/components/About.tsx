@@ -91,7 +91,7 @@ export default function About() {
                   {...(href
                     ? { href, target: '_blank', rel: 'noopener noreferrer' }
                     : {})}
-                  className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-brand/30 hover:shadow-md"
+                  className="group rounded-xl border border-gray-200 border-l-4 border-l-brand bg-white p-5 transition hover:border-brand/30 hover:bg-brand-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   <div className="flex items-start gap-4">
                     {logo ? (
