@@ -12,11 +12,6 @@ import {
   HeartHandshake,
   UserCheck,
   RefreshCw,
-  Globe,
-  Landmark,
-  Building2,
-  MapPin,
-  Compass,
   Layers,
   Gauge,
 } from 'lucide-react';
@@ -57,7 +52,6 @@ const STATE_CLS: Record<MilestoneState, string> = {
 };
 
 const GUARDRAIL_ICONS = [BadgeCheck, HeartHandshake, UserCheck, RefreshCw];
-const LAYER_ICONS = [Globe, Landmark, Building2, MapPin, Compass, UserCheck];
 
 function TimelineSvg({
   years,
@@ -440,46 +434,36 @@ export default function Roadmap() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
           {t.roadmapUi.alignmentIntro}
         </p>
-        <div className="mt-5 space-y-3">
-          {alignment.map((layer, i) => {
-            const Icon = LAYER_ICONS[i] ?? Compass;
+        <figure className="mx-auto mt-6 w-full max-w-4xl">
+          <img
+            src={`${import.meta.env.BASE_URL}images/sketch-penyelarasan.svg`}
+            alt={t.roadmapUi.alignmentTitle}
+            width={1400}
+            height={1250}
+            loading="lazy"
+            decoding="async"
+            aria-describedby="penyelarasan-desc"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+          />
+          <figcaption id="penyelarasan-desc" className="sr-only">
+            {alignment.map((l) => `${l.level}: ${l.title}. ${l.desc}`).join(' ')}
+          </figcaption>
+        </figure>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {alignment.map((layer) => {
             const external = layer.sourceUrl.startsWith('http');
             return (
-              <div
+              <a
                 key={layer.level}
-                className="flex flex-col gap-2 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5"
-                style={{
-                  marginLeft: `${i * 14}px`,
-                  borderLeft: `5px solid ${layer.color}`,
-                }}
+                href={layer.sourceUrl}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[11px] font-bold text-brand transition hover:border-brand/40 hover:bg-brand/5"
               >
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white"
-                  style={{ backgroundColor: layer.color }}
-                >
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-navy-muted">
-                    {layer.level}
-                  </p>
-                  <p className="text-sm font-bold text-navy">{layer.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-navy-muted">
-                    {layer.desc}
-                  </p>
-                </div>
-                <a
-                  href={layer.sourceUrl}
-                  {...(external
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-strong px-3 py-1.5 text-[11px] font-bold text-brand transition hover:bg-brand/10 sm:self-center"
-                >
-                  {layer.sourceLabel}
-                  {external && <ExternalLink className="h-3 w-3" aria-hidden />}
-                  <span className="sr-only">{t.roadmapUi.verifiedSuffix}</span>
-                </a>
-              </div>
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: layer.color }} aria-hidden />
+                {layer.sourceLabel}
+                {external && <ExternalLink className="h-3 w-3" aria-hidden />}
+                <span className="sr-only">{t.roadmapUi.verifiedSuffix}</span>
+              </a>
             );
           })}
         </div>
