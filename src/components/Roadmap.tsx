@@ -303,6 +303,17 @@ export default function Roadmap() {
           />
         </figure>
 
+        <figure className="mx-auto mt-8 w-full max-w-6xl">
+          <img
+            src={`${import.meta.env.BASE_URL}images/sketch-matriks.png`}
+            alt={t.roadmapUi.title}
+            width={2100}
+            height={1620}
+            loading="lazy"
+            className="w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+          />
+        </figure>
+
         <div className="mt-10 rounded-2xl border border-gray-200 bg-surface p-4 shadow-sm sm:p-6">
           <TimelineSvg
             years={years}
