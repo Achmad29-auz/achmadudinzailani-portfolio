@@ -505,44 +505,32 @@ export default function Roadmap() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-muted">
           {t.roadmapUi.kpiIntro}
         </p>
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-gray-100 bg-surface-strong text-[11px] uppercase tracking-wider text-navy-muted">
-                <th className="px-4 py-3 font-bold">{t.roadmapUi.kpiHeadPillar}</th>
-                <th className="px-4 py-3 font-bold">{t.roadmapUi.kpiHeadIndicator}</th>
-                <th className="px-4 py-3 font-bold">{t.roadmapUi.kpiHeadMeasure}</th>
-                <th className="px-4 py-3 font-bold">{t.roadmapUi.kpiHeadEvidence}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {kpis.map((k) => {
-                const pillar = pillarById[k.pillar];
-                return (
-                  <tr key={k.indicator} className="align-top">
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-navy">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: pillar.color }}
-                          aria-hidden
-                        />
-                        {pillar.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-bold text-navy">{k.indicator}</td>
-                    <td className="px-4 py-3 leading-relaxed text-navy-muted">
-                      {k.measure}
-                    </td>
-                    <td className="px-4 py-3 leading-relaxed text-navy-muted">
-                      {k.evidence}
-                    </td>
+        <figure className="mx-auto mt-6 w-full max-w-6xl">
+          <img
+            src={`${import.meta.env.BASE_URL}images/sketch-kpi.svg`}
+            alt={t.roadmapUi.kpiTitle}
+            width={1900}
+            height={1280}
+            loading="lazy"
+            decoding="async"
+            aria-describedby="kpi-infografik-desc"
+            className="reveal w-full rounded-3xl border border-brand-100 shadow-[0_28px_60px_-28px_rgba(56,10,14,0.35)]"
+          />
+          <figcaption id="kpi-infografik-desc" className="sr-only">
+            <table>
+              <tbody>
+                {kpis.map((k) => (
+                  <tr key={k.indicator}>
+                    <td>{pillarById[k.pillar].label}</td>
+                    <td>{k.indicator}</td>
+                    <td>{k.measure}</td>
+                    <td>{k.evidence}</td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </figcaption>
+        </figure>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {guardrails.map((g, i) => {
