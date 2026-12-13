@@ -1,16 +1,16 @@
 // ============================================================================
 // Supabase Edge Function: propose-titles
 //
-// Tugas: memperhalus usulan judul proposal dengan model bahasa besar.
-// Kunci API model TIDAK pernah masuk ke bundel statis — disimpan sebagai
-// Secret di Supabase dan hanya dibaca di sini (sisi server).
+// Memperhalus/membuat rekomendasi judul dari ide mahasiswa dengan model
+// bahasa besar. Kunci API hanya di sisi server (Supabase Secrets), tidak
+// pernah masuk ke bundel statis situs.
 //
-// Deploy:
+// Deploy (sekali, oleh pemilik proyek):
 //   supabase functions deploy propose-titles --no-verify-jwt
-//   supabase secrets set LLM_API_KEY=...
-//
-// Default memakai endpoint OpenAI-compatible Groq (model gratis llama-3.3-70b-versatile).
-// Ganti LLM_API_URL bila memakai provider lain (OpenAI, Together, OpenRouter, dll).
+//   supabase secrets set LLM_API_KEY=<kunci Groq dari console.groq.com/keys>
+// Opsional: LLM_MODEL (default berurutan: openai/gpt-oss-20b, qwen/qwen3.8-27b,
+// openai/gpt-oss-120b — model gratis Groq per 2026), LLM_API_URL.
+// Panduan lengkap: supabase/DEPLOY_LLM.md
 // ============================================================================
 
 const CORS = {
@@ -27,6 +27,8 @@ const json = (body: unknown, status = 200): Response =>
 
 interface ReqBody {
   jenis?: string;
+  pkmType?: string;
+  ide?: string;
   judul?: string;
   masalah?: string;
   tujuan?: string;
@@ -35,7 +37,37 @@ interface ReqBody {
 }
 
 const cut = (s: unknown, max: number): string =>
-  typeof s === 'string' ? s.slice(0, max) : '';
+  typeof s === 'string' ? s.trim().slice(0, max) : '';
+
+const DEFAULT_MODELS = [
+  'openai/gpt-oss-20b',
+  'qwen/qwen3.8-27b',
+  'openai/gpt-oss-120b',
+];
+
+function parseTitles(content: string): string[] {
+  const cleaned = content
+    .replace(/```(?:json)?/gi, '')
+    .trim();
+  const tryParse = (txt: string): string[] => {
+    try {
+      const p = JSON.parse(txt) as { titles?: unknown };
+      if (!Array.isArray(p.titles)) return [];
+      return p.titles
+        .filter((t): t is string => typeof t === 'string')
+        .map((t) => t.trim())
+        .filter((t) => t.length >= 12)
+        .slice(0, 5);
+    } catch {
+      return [];
+    }
+  };
+  let titles = tryParse(cleaned);
+  if (titles.length) return titles;
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (m) titles = tryParse(m[0]);
+  return titles;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -51,74 +83,70 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'body bukan JSON valid' }, 400);
   }
 
-  const judul = cut(body.judul, 300);
-  if (judul.trim().length < 10) {
-    return json({ error: 'judul terlalu pendek' }, 400);
+  const ide = cut(body.ide, 1200) || cut(body.masalah, 1200);
+  const judulAwal = cut(body.judul, 300);
+  if (ide.length < 20 && judulAwal.length < 10) {
+    return json({ error: 'ide/judul terlalu pendek' }, 400);
   }
 
+  const isPkm = body.jenis === 'pkm';
   const prompt = [
-    'Anda membantu dosen pembimbing menyarankan judul penelitian yang lebih tajam.',
-    'Aturan: JANGAN mengubah tujuan penelitian mahasiswa. Pertahankan topik, objek, dan metode yang ada.',
-    'Hanya memperhalus redaksi agar judul lebih spesifik, terukur, dan ilmiah.',
-    `Jenis: ${body.jenis === 'pkm' ? 'PKM' : 'Tugas Akhir'}`,
-    `Arah riset dosen: ${cut(body.area, 120) || 'tidak disebutkan'}`,
-    `Judul awal: ${judul}`,
-    `Rumusan masalah: ${cut(body.masalah, 700)}`,
-    `Tujuan: ${cut(body.tujuan, 500)}`,
-    `Metode: ${cut(body.metode, 500)}`,
-    'Balas HANYA dengan JSON valid berbentuk {"titles":["...","...","..."]}, 3 sampai 5 judul, tanpa teks lain.',
-  ].join('\n');
+    'Anda dosen pembimbing yang membantu mahasiswa merumuskan judul proposal yang tajam dan ilmiah.',
+    'Aturan keras: JANGAN mengubah tujuan dan topik dari ide mahasiswa. Pertahankan objek, masalah, dan pendekatan metodenya; hanya pertajam redaksi dan sudut pandang.',
+    `Jenis tugas: ${isPkm ? `PKM ${cut(body.pkmType, 20) || ''}` : 'Tugas Akhir (TA)'}.`,
+    `Arah riset dosen pembimbing: ${cut(body.area, 160) || 'tidak disebutkan'}.`,
+    ide ? `Ide mahasiswa: ${ide}` : '',
+    judulAwal ? `Rumusan awal mahasiswa: ${judulAwal}` : '',
+    cut(body.tujuan, 500) ? `Tujuan: ${cut(body.tujuan, 500)}` : '',
+    cut(body.metode, 500) ? `Metode: ${cut(body.metode, 500)}` : '',
+    'Buat 5 alternatif judul berbahasa Indonesia yang berbeda sudut pandang (mis. fokus metode, fokus objek/lokasi, fokus luaran/dampak), masing-masing 8–16 kata, spesifik dan terukur bila mungkin.',
+    'Balas HANYA dengan JSON valid: {"titles":["...","...","...","...","..."],"catatan":"satu kalimat alasan singkat"}',
+  ].filter(Boolean).join('\n');
 
-  try {
-    const apiUrl = Deno.env.get('LLM_API_URL') ??
-      'https://api.groq.com/openai/v1/chat/completions';
-    const model = Deno.env.get('LLM_MODEL') ?? 'llama-3.3-70b-versatile';
+  const apiUrl = Deno.env.get('LLM_API_URL') ??
+    'https://api.groq.com/openai/v1/chat/completions';
+  const envModel = Deno.env.get('LLM_MODEL');
+  const models = envModel ? [envModel, ...DEFAULT_MODELS] : DEFAULT_MODELS;
 
-    const res = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.6,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: 'Anda penulis judul penelitian berbahasa Indonesia yang presisi.' },
-          { role: 'user', content: prompt },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      return json({ error: `model mengembalikan ${res.status}` }, 502);
-    }
-
-    const data = await res.json();
-    const content: string = data?.choices?.[0]?.message?.content ?? '';
-
-    let parsed: { titles?: unknown };
+  let lastError = 'tidak ada model berhasil';
+  for (const model of models) {
     try {
-      parsed = JSON.parse(content);
-    } catch {
-      // model kadang membungkus JSON dengan backtick — bersihkan dulu
-      const m = content.match(/\{[\s\S]*\}/);
-      if (!m) return json({ error: 'respons model tidak berupa JSON' }, 502);
-      parsed = JSON.parse(m[0]);
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          max_completion_tokens: 4000,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'Anda penulis judul penelitian berbahasa Indonesia yang presisi. Balas hanya JSON.' },
+            { role: 'user', content: prompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!res.ok) {
+        lastError = `${model} mengembalikan ${res.status}`;
+        continue;
+      }
+      const data = await res.json();
+      const content: string = data?.choices?.[0]?.message?.content ?? '';
+      const titles = parseTitles(content);
+      if (!titles.length) {
+        lastError = `${model} tidak mengembalikan judul valid`;
+        continue;
+      }
+      return json({
+        titles,
+        catatan: 'Dihasilkan model bahasa besar; tujuan penelitian mahasiswa tidak diubah.',
+        model,
+      });
+    } catch (e) {
+      lastError = `${model} gagal: ${String(e).slice(0, 120)}`;
     }
-
-    const titles = Array.isArray(parsed.titles)
-      ? parsed.titles.filter((t): t is string => typeof t === 'string').slice(0, 5)
-      : [];
-
-    if (!titles.length) return json({ error: 'judul kosong' }, 502);
-
-    return json({
-      titles,
-      catatan: 'Dihasilkan model bahasa besar; tujuan penelitian tidak diubah.',
-    });
-  } catch (e) {
-    return json({ error: `gagal memanggil model: ${String(e).slice(0, 200)}` }, 502);
   }
+  return json({ error: `semua model gagal — terakhir: ${lastError}` }, 502);
 });

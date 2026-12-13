@@ -14,6 +14,8 @@ import {
   FileText,
   Hourglass,
   XCircle,
+  Upload,
+  BookOpen,
 } from 'lucide-react';
 import { analyze, type Analysis, type Jenis } from '@/lib/engine';
 import {
@@ -26,6 +28,13 @@ import {
   type SubmissionStatus,
 } from '@/lib/storage';
 import { llmEnabled, proposeTitles } from '@/lib/llm';
+import {
+  buildScopusPrompt,
+  parseScopusCsv,
+  formatRef,
+  citeLabel,
+  type ScopusRef,
+} from '@/lib/scopus';
 import { useLang } from '@/i18n/LanguageContext';
 
 const fieldCls =
@@ -249,6 +258,11 @@ export default function Pembimbingan() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [draft, setDraft] = useState<DraftSection[] | null>(null);
   const [llmBusy, setLlmBusy] = useState(false);
+  const [llmStatus, setLlmStatus] = useState<'idle' | 'busy' | 'ai' | 'local'>('idle');
+  const [scopusPrompt, setScopusPrompt] = useState('');
+  const [scopusText, setScopusText] = useState('');
+  const [refs, setRefs] = useState<ScopusRef[]>([]);
+  const [refsMsg, setRefsMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
@@ -265,6 +279,33 @@ export default function Pembimbingan() {
     sumberData: [] as string[],
   });
 
+  const refineTitles = async (a: Analysis) => {
+    if (!llmEnabled) {
+      setLlmStatus('local');
+      return;
+    }
+    setLlmBusy(true);
+    setLlmStatus('busy');
+    const res = await proposeTitles({
+      jenis,
+      pkmType: jenis === 'pkm' ? pkmType : undefined,
+      ide: ide.trim(),
+      judul: firstSentence(ide),
+      masalah: ide.trim(),
+      tujuan: tpl.tujuan(firstSentence(ide)),
+      metode: tpl.metode,
+      area: a.areas[0]?.short ?? '',
+    });
+    if (res?.titles?.length) {
+      setTitles(res.titles.slice(0, 3));
+      setChosen(null);
+      setLlmStatus('ai');
+    } else {
+      setLlmStatus('local');
+    }
+    setLlmBusy(false);
+  };
+
   const generateTitles = () => {
     if (wordCount(ide) < 12) {
       setError(tr.pm.flowIdeaTooShort);
@@ -280,31 +321,105 @@ export default function Pembimbingan() {
       setDraft(null);
       setSubmittedId(null);
       setSubmitMsg(null);
+      setLlmStatus('idle');
+      setScopusPrompt('');
+      setScopusText('');
+      setRefs([]);
+      setRefsMsg(null);
       setBusy(false);
+      void refineTitles(a);
       document.getElementById('pm-titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 450);
   };
 
-  const runLlm = async () => {
-    if (!analysis) return;
-    setLlmBusy(true);
-    const res = await proposeTitles({
-      jenis,
-      judul: firstSentence(ide),
-      masalah: ide.trim(),
-      tujuan: tpl.tujuan(firstSentence(ide)),
-      metode: tpl.metode,
-      area: analysis.areas[0]?.short ?? '',
-    });
-    if (res?.titles?.length) setTitles(res.titles.slice(0, 3));
-    setLlmBusy(false);
+  const runLlm = () => {
+    if (analysis) void refineTitles(analysis);
   };
 
   const chooseTitle = (i: number) => {
     setChosen(i);
     const t = titles[i];
     setDraft(buildSections(jenis, pkmType, locale, t, ide));
+    setScopusPrompt(
+      buildScopusPrompt({
+        title: t,
+        ide,
+        jenisLabel:
+          jenis === 'pkm'
+            ? `${pkmType} — ${PKM_TYPES.find((x) => x.code === pkmType)?.name ?? ''}`
+            : tr.pm.ta,
+        locale,
+      }),
+    );
+    setScopusText('');
+    setRefs([]);
+    setRefsMsg(null);
     document.getElementById('pm-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const pustakaLabel =
+    locale === 'en'
+      ? 'References (Scopus)'
+      : locale === 'ms'
+        ? 'Senarai Rujukan (Scopus)'
+        : 'Daftar Pustaka (Scopus)';
+
+  const appendToSection = (key: string, addition: string) => {
+    setDraft((prev) =>
+      prev
+        ? prev.map((s) =>
+            s.key === key
+              ? { ...s, text: s.text.trim() ? `${s.text.trimEnd()}\n\n${addition}` : addition }
+              : s,
+          )
+        : prev,
+    );
+  };
+
+  const appendRefLines = (lines: string[]) => {
+    const clean = lines.map((l) => l.trim()).filter(Boolean);
+    if (!clean.length) return;
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const base = prev.some((s) => s.key === 'pustaka')
+        ? prev
+        : [...prev, { key: 'pustaka', label: pustakaLabel, text: '' }];
+      return base.map((s) =>
+        s.key === 'pustaka'
+          ? { ...s, text: [s.text.trim(), ...clean].filter(Boolean).join('\n') }
+          : s,
+      );
+    });
+  };
+
+  const insertScopusText = () => {
+    const text = scopusText.trim();
+    if (!text || !draft) return;
+    const key = draft.some((s) => s.key === 'literatur') ? 'literatur' : 'latar';
+    appendToSection(key, text);
+    setScopusText('');
+  };
+
+  const handleCsvFile = async (file: File | null) => {
+    if (!file) return;
+    try {
+      const parsed = parseScopusCsv(await file.text());
+      setRefs(parsed);
+      setRefsMsg(parsed.length ? `${parsed.length} ${tr.pm.flowScopusRefsFound}` : tr.pm.flowScopusCsvHint);
+    } catch {
+      setRefsMsg(tr.pm.flowScopusCsvHint);
+    }
+  };
+
+  const citeRef = (r: ScopusRef) => {
+    const key = draft?.some((s) => s.key === 'literatur') ? 'literatur' : 'latar';
+    setDraft((prev) =>
+      prev
+        ? prev.map((s) =>
+            s.key === key ? { ...s, text: `${s.text.trimEnd()} ${citeLabel(r)}` } : s,
+          )
+        : prev,
+    );
   };
 
   const copy = async (text: string, key: string) => {
@@ -374,12 +489,14 @@ export default function Pembimbingan() {
     setError(null);
     setSubmittedId(null);
     setSubmitMsg(null);
+    setLlmStatus('idle');
+    setScopusPrompt('');
+    setScopusText('');
+    setRefs([]);
+    setRefsMsg(null);
   };
 
   const areaShort = analysis?.areas[0]?.short ?? '';
-  const scopusQuery = chosen !== null
-    ? titles[chosen].replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 6).join(' ')
-    : '';
   const draftText = draft && chosen !== null
     ? `${titles[chosen]}\n\n${draft.map((s) => `${s.label}\n${s.text}`).join('\n\n')}`
     : '';
@@ -534,6 +651,20 @@ export default function Pembimbingan() {
                 </button>
               )}
             </div>
+            {llmStatus !== 'idle' && (
+              <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-navy-muted" role="status">
+                {llmStatus === 'busy' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" aria-hidden />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
+                )}
+                {llmStatus === 'busy'
+                  ? tr.pm.flowLlmBusy
+                  : llmStatus === 'ai'
+                    ? tr.pm.flowLlmAi
+                    : tr.pm.flowLlmLocal}
+              </p>
+            )}
             <div className="mt-4 grid gap-3 md:grid-cols-3" role="radiogroup" aria-label={tr.pm.flowChooseTitle}>
               {titles.slice(0, 3).map((t, i) => {
                 const selected = chosen === i;
@@ -620,17 +751,30 @@ export default function Pembimbingan() {
                 </section>
               ))}
               <div className="rounded-2xl bg-navy p-5 text-white">
-                <p className="text-sm font-bold">{tr.pm.flowScopusAi}</p>
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <BookOpen className="h-4 w-4 text-gold-soft" aria-hidden />
+                  {tr.pm.flowScopusAi}
+                </p>
                 <p className="mt-1 text-xs leading-relaxed text-white/75">{tr.pm.flowScopusNote}</p>
+
+                <label className="mt-4 block text-[11px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-scopus-prompt">
+                  {tr.pm.flowScopusPromptLabel}
+                </label>
+                <textarea
+                  id="pm-scopus-prompt"
+                  rows={5}
+                  className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+                  value={scopusPrompt}
+                  onChange={(e) => setScopusPrompt(e.target.value)}
+                />
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="rounded-lg bg-white/10 px-3 py-1.5 font-mono text-[11px] text-gold-soft">{scopusQuery}</code>
                   <button
                     type="button"
-                    onClick={() => copy(scopusQuery, 'scopus')}
+                    onClick={() => copy(scopusPrompt, 'scopus')}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/10"
                   >
                     {copied === 'scopus' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
-                    {copied === 'scopus' ? tr.pm.copied : tr.pm.copyTitle}
+                    {copied === 'scopus' ? tr.pm.copied : tr.pm.flowScopusCopyPrompt}
                   </button>
                   <a
                     href={SCOPUS_AI_URL}
@@ -642,6 +786,94 @@ export default function Pembimbingan() {
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </a>
                 </div>
+
+                <label className="mt-5 block text-[11px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-scopus-draft">
+                  {tr.pm.flowScopusImportLabel}
+                </label>
+                <p className="mt-1 text-[11px] leading-snug text-white/60">{tr.pm.flowScopusImportHint}</p>
+                <textarea
+                  id="pm-scopus-draft"
+                  rows={4}
+                  className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+                  value={scopusText}
+                  onChange={(e) => setScopusText(e.target.value)}
+                  placeholder={tr.pm.flowScopusImportHint}
+                />
+                <button
+                  type="button"
+                  onClick={insertScopusText}
+                  disabled={!scopusText.trim()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3.5 py-1.5 text-[11px] font-bold text-gold-soft transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                  {tr.pm.flowScopusInsert}
+                </button>
+
+                <label className="mt-5 block text-[11px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-scopus-csv">
+                  {tr.pm.flowScopusCsvLabel}
+                </label>
+                <p className="mt-1 text-[11px] leading-snug text-white/60">{tr.pm.flowScopusCsvHint}</p>
+                <input
+                  id="pm-scopus-csv"
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="mt-2 block w-full text-xs text-white/80 file:mr-3 file:rounded-full file:border file:border-white/25 file:bg-white/10 file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-white"
+                  onChange={(e) => void handleCsvFile(e.target.files?.[0] ?? null)}
+                />
+                {refsMsg && (
+                  <p className="mt-2 text-[11px] font-semibold text-emerald-300" role="status">{refsMsg}</p>
+                )}
+                {refs.length > 0 && (
+                  <>
+                    <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
+                      {refs.map((r, i) => (
+                        <li key={`${r.title}-${i}`} className="rounded-xl bg-white/5 p-3">
+                          <p className="text-xs font-bold leading-snug">{r.title}</p>
+                          <p className="mt-0.5 text-[11px] leading-snug text-white/65">
+                            {[r.authors, r.year && `(${r.year})`, r.source].filter(Boolean).join(' · ')}
+                            {r.doi && (
+                              <>
+                                {' '}
+                                <a
+                                  href={`https://doi.org/${r.doi}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-gold-soft underline-offset-2 hover:underline"
+                                >
+                                  doi:{r.doi}
+                                </a>
+                              </>
+                            )}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => citeRef(r)}
+                              className="rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-white/10"
+                            >
+                              {tr.pm.flowScopusCite}: {citeLabel(r)}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => appendRefLines([formatRef(r)])}
+                              className="rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-white/10"
+                            >
+                              + {tr.pm.flowScopusAddRef}
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => appendRefLines(refs.map(formatRef))}
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden />
+                      {tr.pm.flowScopusAddRefs}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 bg-surface-strong px-6 py-4">

@@ -20,6 +20,10 @@ export const llmEnabled = Boolean(supabaseEnabled && url && anon);
 
 export interface LlmRequest {
   jenis: 'ta' | 'pkm';
+  /** Kode jenis PKM (mis. PKM-RE) bila jenis === 'pkm'. */
+  pkmType?: string;
+  /** Teks ide bebas mahasiswa (sumber utama prompt). */
+  ide?: string;
   judul: string;
   masalah: string;
   tujuan: string;
