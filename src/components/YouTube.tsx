@@ -29,6 +29,18 @@ const VIDEO_META: VideoMeta[] = [
   { duration: '4:08', href: 'https://www.youtube.com/watch?v=oZVRmWkswMM', thumb: `${import.meta.env.BASE_URL}videos/bk08-kombinasi-thumb.jpg`, cat: 'teaching' },
   { duration: '4:39', href: 'https://www.youtube.com/watch?v=mEysjAFwe6I', thumb: `${import.meta.env.BASE_URL}videos/bk09-pencarian-thumb.jpg`, cat: 'teaching' },
   { duration: '4:50', href: 'https://www.youtube.com/watch?v=lcbpoGIRX94', thumb: `${import.meta.env.BASE_URL}videos/bk10-graf-thumb.jpg`, cat: 'teaching' },
+  // Seri kuliah CBK4OBB3 Sistem Informasi — Pengajaran
+  { duration: '5:40', href: 'https://www.youtube.com/watch?v=__Nex7dWBPQ', thumb: `${import.meta.env.BASE_URL}videos/si01-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:31', href: 'https://www.youtube.com/watch?v=IKxVIINIneY', thumb: `${import.meta.env.BASE_URL}videos/si02-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:08', href: 'https://www.youtube.com/watch?v=yhqKsL1oaXo', thumb: `${import.meta.env.BASE_URL}videos/si03-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:47', href: 'https://www.youtube.com/watch?v=cmC_RJ78cLM', thumb: `${import.meta.env.BASE_URL}videos/si04-thumb.jpg`, cat: 'teaching' },
+  { duration: '4:58', href: 'https://www.youtube.com/watch?v=IkpiAMA7J6U', thumb: `${import.meta.env.BASE_URL}videos/si05-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:13', href: 'https://www.youtube.com/watch?v=alOCrOVYUEY', thumb: `${import.meta.env.BASE_URL}videos/si06-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:22', href: 'https://www.youtube.com/watch?v=_1N1jQ67R90', thumb: `${import.meta.env.BASE_URL}videos/si07-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:06', href: 'https://www.youtube.com/watch?v=Qc7jN4GeBU0', thumb: `${import.meta.env.BASE_URL}videos/si08-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:17', href: 'https://www.youtube.com/watch?v=fEsdv2CFJi0', thumb: `${import.meta.env.BASE_URL}videos/si09-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:20', href: 'https://www.youtube.com/watch?v=FPlnrnUV6Jo', thumb: `${import.meta.env.BASE_URL}videos/si10-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:28', href: 'https://www.youtube.com/watch?v=Km3Fe13_blM', thumb: `${import.meta.env.BASE_URL}videos/si11-thumb.jpg`, cat: 'teaching' },
   // Profil & roadmap riset
   { duration: '4:33', href: 'https://www.youtube.com/watch?v=hW6olp0uems', thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`, cat: 'research' },
   // Diseminasi publikasi RAG kampus
