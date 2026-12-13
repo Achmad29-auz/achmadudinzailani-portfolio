@@ -35,13 +35,25 @@ create policy "anon dapat mengirim draft"
   to anon
   with check (true);
 
+-- HARDENING (2026-12-13): anon TIDAK dapat membaca/mengubah/menghapus draft
+-- orang lain. Baca & ubah status hanya untuk role authenticated (akun dosen
+-- yang dibuat manual di Dashboard → Authentication → Users; sign-up publik
+-- sebaiknya dimatikan). Status milik mahasiswa sendiri dibaca lewat Edge
+-- Function `submission-status` (service role di server, hanya status yang
+-- dikembalikan). Tanpa policy DELETE, penghapusan ditolak untuk semua role
+-- aplikasi (data hanya bisa dibersihkan lewat Dashboard/SQL oleh pemilik).
 drop policy if exists "anon dapat membaca draft" on public.proposal_submissions;
-create policy "anon dapat membaca draft"
+drop policy if exists "lecturer dapat membaca draft" on public.proposal_submissions;
+create policy "lecturer dapat membaca draft"
   on public.proposal_submissions
   for select
-  to anon
+  to authenticated
   using (true);
 
--- Catatan: bila ingin mahasiswa HANYA mengirim (tidak membaca draft orang lain),
--- hapus policy "anon dapat membaca draft" dan gunakan Service Role key di sisi
--- server (Edge Function) untuk membaca.
+drop policy if exists "lecturer dapat mengubah status" on public.proposal_submissions;
+create policy "lecturer dapat mengubah status"
+  on public.proposal_submissions
+  for update
+  to authenticated
+  using (true)
+  with check (true);

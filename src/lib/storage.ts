@@ -40,6 +40,83 @@ function getClient(): Promise<SupabaseClient | null> {
   return clientPromise;
 }
 
+/**
+ * Klien sesi dosen (persisted) — dipakai HANYA untuk membaca daftar dan
+ * menetapkan status. Mahasiswa anonim tidak bisa lagi membaca/mengubah
+ * draft orang lain (RLS: INSERT untuk anon, SELECT/UPDATE untuk authenticated).
+ */
+let authClientPromise: Promise<SupabaseClient | null> | null = null;
+function getAuthClient(): Promise<SupabaseClient | null> {
+  if (!supabaseEnabled || !url || !anon) return Promise.resolve(null);
+  if (!authClientPromise) {
+    authClientPromise = import('@supabase/supabase-js')
+      .then(({ createClient }) => createClient(url as string, anon as string))
+      .catch(() => null);
+  }
+  return authClientPromise;
+}
+
+async function authedClient(): Promise<SupabaseClient | null> {
+  const c = await getAuthClient();
+  if (!c) return null;
+  const { data } = await c.auth.getSession();
+  return data.session ? c : null;
+}
+
+export async function lecturerSignIn(
+  email: string,
+  password: string,
+): Promise<{ error: string | null }> {
+  const c = await getAuthClient();
+  if (!c) return { error: 'not-configured' };
+  const { error } = await c.auth.signInWithPassword({ email, password });
+  return { error: error ? error.message : null };
+}
+
+export async function lecturerSignOut(): Promise<void> {
+  const c = await getAuthClient();
+  if (c) await c.auth.signOut().catch(() => undefined);
+}
+
+export async function lecturerSessionEmail(): Promise<string | null> {
+  const c = await getAuthClient();
+  if (!c) return null;
+  const { data } = await c.auth.getSession();
+  return data.session?.user?.email ?? null;
+}
+
+export function onLecturerAuthChange(cb: (email: string | null) => void): () => void {
+  let unsub = () => undefined;
+  getAuthClient()
+    .then((c) => {
+      if (!c) return;
+      const { data } = c.auth.onAuthStateChange((_event, session) =>
+        cb(session?.user?.email ?? null),
+      );
+      unsub = () => data.subscription.unsubscribe();
+    })
+    .catch(() => undefined);
+  return () => unsub();
+}
+
+/** Status satu submission via Edge Function (tanpa membuka akses baca tabel). */
+export async function getSubmissionStatusById(
+  id: string,
+): Promise<SubmissionStatus | null> {
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client.functions.invoke('submission-status', {
+      body: { id },
+    });
+    if (error) return null;
+    const st = (data as { status?: unknown } | null)?.status;
+    return st === 'approved' || st === 'rejected' || st === 'pending' ? st : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface StoredSubmission {
   id: string;
   jenis: Jenis;
@@ -130,7 +207,7 @@ export async function saveSubmission(
 export async function listSubmissions(): Promise<StoredSubmission[]> {
   const lokal = readLocal();
 
-  const client = await getClient();
+  const client = await authedClient();
   if (client) {
     try {
       const { data, error } = await client
@@ -181,7 +258,7 @@ export async function setSubmissionStatus(
   id: string,
   status: SubmissionStatus,
 ): Promise<boolean> {
-  const client = await getClient();
+  const client = await authedClient();
   if (client) {
     try {
       const { data, error } = await client

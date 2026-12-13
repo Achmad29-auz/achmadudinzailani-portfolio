@@ -13,17 +13,38 @@
 // Panduan lengkap: supabase/DEPLOY_LLM.md
 // ============================================================================
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Hanya origin situs produksi (+ localhost untuk pengembangan) yang diizinkan.
+const ALLOWED_ORIGINS = ['https://achmad29-auz.github.io'];
 
-const json = (body: unknown, status = 200): Response =>
+function corsFor(req: Request): Record<string, string> {
+  const origin = req.headers.get('Origin') ?? '';
+  const allowed =
+    ALLOWED_ORIGINS.includes(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  return {
+    'Access-Control-Allow-Origin': allowed ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
+
+const jsonFor = (req: Request, body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json' },
+    headers: { ...corsFor(req), 'Content-Type': 'application/json' },
   });
+
+// Rate limit sederhana per IP (best effort per isolat edge runtime).
+const hits = new Map<string, number[]>();
+function rateOk(req: Request): boolean {
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'anon';
+  const now = Date.now();
+  const arr = (hits.get(ip) ?? []).filter((t) => now - t < 60000);
+  arr.push(now);
+  hits.set(ip, arr);
+  return arr.length <= 15;
+}
 
 interface ReqBody {
   jenis?: string;
@@ -70,23 +91,24 @@ function parseTitles(content: string): string[] {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsFor(req) });
+  if (req.method !== 'POST') return jsonFor(req, { error: 'method not allowed' }, 405);
+  if (!rateOk(req)) return jsonFor(req, { error: 'terlalu banyak permintaan, coba lagi sebentar' }, 429);
 
   const apiKey = Deno.env.get('LLM_API_KEY');
-  if (!apiKey) return json({ error: 'LLM_API_KEY belum diatur' }, 501);
+  if (!apiKey) return jsonFor(req, { error: 'LLM_API_KEY belum diatur' }, 501);
 
   let body: ReqBody;
   try {
     body = await req.json();
   } catch {
-    return json({ error: 'body bukan JSON valid' }, 400);
+    return jsonFor(req, { error: 'body bukan JSON valid' }, 400);
   }
 
   const ide = cut(body.ide, 1200) || cut(body.masalah, 1200);
   const judulAwal = cut(body.judul, 300);
   if (ide.length < 20 && judulAwal.length < 10) {
-    return json({ error: 'ide/judul terlalu pendek' }, 400);
+    return jsonFor(req, { error: 'ide/judul terlalu pendek' }, 400);
   }
 
   const isPkm = body.jenis === 'pkm';
@@ -139,7 +161,7 @@ Deno.serve(async (req: Request) => {
         lastError = `${model} tidak mengembalikan judul valid`;
         continue;
       }
-      return json({
+      return jsonFor(req, {
         titles,
         catatan: 'Dihasilkan model bahasa besar; tujuan penelitian mahasiswa tidak diubah.',
         model,
@@ -148,5 +170,5 @@ Deno.serve(async (req: Request) => {
       lastError = `${model} gagal: ${String(e).slice(0, 120)}`;
     }
   }
-  return json({ error: `semua model gagal — terakhir: ${lastError}` }, 502);
+  return jsonFor(req, { error: `semua model gagal — terakhir: ${lastError}` }, 502);
 });

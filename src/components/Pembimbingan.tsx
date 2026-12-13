@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Sparkles,
   Lightbulb,
@@ -23,6 +23,11 @@ import {
   listSubmissions,
   setSubmissionStatus,
   submissionStatus,
+  getSubmissionStatusById,
+  lecturerSignIn,
+  lecturerSignOut,
+  lecturerSessionEmail,
+  onLecturerAuthChange,
   buildShareText,
   type StoredSubmission,
   type SubmissionStatus,
@@ -263,6 +268,23 @@ export default function Pembimbingan() {
   const [scopusText, setScopusText] = useState('');
   const [refs, setRefs] = useState<ScopusRef[]>([]);
   const [refsMsg, setRefsMsg] = useState<string | null>(null);
+  const [lecturerEmail, setLecturerEmail] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void lecturerSessionEmail().then((em) => {
+      if (alive) setLecturerEmail(em);
+    });
+    const unsub = onLecturerAuthChange((em) => setLecturerEmail(em));
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, []);
   const [copied, setCopied] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
@@ -466,7 +488,12 @@ export default function Pembimbingan() {
     setQueueLoaded(true);
     if (submittedId) {
       const mine = items.find((x) => x.id === submittedId);
-      if (mine) setSubmitMsg(statusMessage(submissionStatus(mine)));
+      if (mine) {
+        setSubmitMsg(statusMessage(submissionStatus(mine)));
+      } else {
+        const st = await getSubmissionStatusById(submittedId);
+        if (st) setSubmitMsg(statusMessage(st));
+      }
     }
   };
 
@@ -926,6 +953,83 @@ export default function Pembimbingan() {
               {tr.pm.flowLoadQueue}
             </button>
           </div>
+          {lecturerEmail ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {lecturerEmail}
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  await lecturerSignOut();
+                  setLecturerEmail(null);
+                  setQueue([]);
+                  setQueueLoaded(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/10"
+              >
+                {tr.pm.flowLecturerSignOut}
+              </button>
+            </div>
+          ) : (
+            <form
+              className="mt-4 flex flex-wrap items-end gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setLoginBusy(true);
+                setLoginError(null);
+                const r = await lecturerSignIn(loginEmail.trim(), loginPass);
+                setLoginBusy(false);
+                if (r.error) {
+                  setLoginError(tr.pm.flowLecturerError);
+                } else {
+                  setLoginPass('');
+                  void loadQueue();
+                }
+              }}
+            >
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-login-email">
+                  {tr.pm.flowLecturerEmail}
+                </label>
+                <input
+                  id="pm-login-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="mt-1 w-52 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-login-pass">
+                  {tr.pm.flowLecturerPassword}
+                </label>
+                <input
+                  id="pm-login-pass"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                  className="mt-1 w-44 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loginBusy}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft disabled:opacity-60"
+              >
+                {loginBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                {tr.pm.flowLecturerSignIn}
+              </button>
+              <p className="w-full text-[11px] leading-snug text-white/60">{tr.pm.flowLecturerHint}</p>
+            </form>
+          )}
+          {loginError && (
+            <p className="mt-2 text-[11px] font-semibold text-red-300" role="alert">{loginError}</p>
+          )}
           {queueLoaded && queue.length === 0 && (
             <p className="mt-4 text-xs text-white/70">{tr.pm.flowNoQueue}</p>
           )}
