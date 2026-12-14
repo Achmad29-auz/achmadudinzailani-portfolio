@@ -1339,14 +1339,26 @@ export default function Pembimbingan() {
                     </div>
                   )}
                   {lecturerEmail && (
-                    <button
-                      type="button"
-                      onClick={() => openLecEditor(item)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-3.5 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden />
-                      {tr.pm.flowLecEditDraft}
-                    </button>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <a
+                        href={SCOPUS_AI_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-3.5 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                        {tr.pm.flowLecEditDraft}
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openLecEditor(item)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/30 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden />
+                        {tr.pm.flowLecManage}
+                      </button>
+                    </div>
                   )}
                 </li>
               );
