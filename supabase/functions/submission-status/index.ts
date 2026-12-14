@@ -47,6 +47,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function statusOf(ringkasan: string): string {
   if (ringkasan.startsWith('VALIDASI:DISETUJUI')) return 'approved';
   if (ringkasan.startsWith('VALIDASI:DITOLAK')) return 'rejected';
+  if (ringkasan.startsWith('DRAF:SIAP')) return 'draft-ready';
   return 'pending';
 }
 
@@ -69,7 +70,7 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey) return jsonFor(req, { error: 'layanan belum dikonfigurasi' }, 501);
 
   const res = await fetch(
-    `${url.replace(/\/$/, '')}/rest/v1/proposal_submissions?select=ringkasan&id=eq.${id}`,
+    `${url.replace(/\/$/, '')}/rest/v1/proposal_submissions?select=ringkasan,judul,masalah,tujuan,metode&id=eq.${id}`,
     {
       headers: {
         apikey: serviceKey,
@@ -79,7 +80,18 @@ Deno.serve(async (req: Request) => {
     },
   );
   if (!res.ok) return jsonFor(req, { error: 'gagal membaca status' }, 502);
-  const rows = (await res.json()) as Array<{ ringkasan?: unknown }>;
+  const rows = (await res.json()) as Array<Record<string, unknown>>;
   if (!rows?.length) return jsonFor(req, { error: 'not found' }, 404);
-  return jsonFor(req, { status: statusOf(String(rows[0].ringkasan ?? '')) });
+  const row = rows[0];
+  const status = statusOf(String(row.ringkasan ?? ''));
+  const body: Record<string, unknown> = { status };
+  if (status === 'draft-ready' || status === 'approved') {
+    body.draft = {
+      judul: String(row.judul ?? ''),
+      masalah: String(row.masalah ?? ''),
+      tujuan: String(row.tujuan ?? ''),
+      metode: String(row.metode ?? ''),
+    };
+  }
+  return jsonFor(req, body);
 });

@@ -24,6 +24,10 @@ import {
   setSubmissionStatus,
   submissionStatus,
   getSubmissionStatusById,
+  fetchSubmissionDraft,
+  updateSubmissionDraft,
+  saveLecturerDraft,
+  notifyTitleChosen,
   lecturerSignIn,
   lecturerSignOut,
   lecturerSessionEmail,
@@ -31,6 +35,7 @@ import {
   buildShareText,
   type StoredSubmission,
   type SubmissionStatus,
+  type SubmissionDraft,
 } from '@/lib/storage';
 import { llmEnabled, proposeTitles } from '@/lib/llm';
 import {
@@ -273,9 +278,30 @@ export default function Pembimbingan() {
   const [loginPass, setLoginPass] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [trackId, setTrackId] = useState('');
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [trackDraft, setTrackDraft] = useState<SubmissionDraft | null>(null);
+  const [trackMsg, setTrackMsg] = useState<string | null>(null);
+  const [lecId, setLecId] = useState<string | null>(null);
+  const [lecMasalah, setLecMasalah] = useState('');
+  const [lecTujuan, setLecTujuan] = useState('');
+  const [lecMetode, setLecMetode] = useState('');
+  const [lecScopusText, setLecScopusText] = useState('');
+  const [lecRefs, setLecRefs] = useState<ScopusRef[]>([]);
+  const [lecMsg, setLecMsg] = useState<string | null>(null);
+  const [lecBusy, setLecBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    try {
+      const savedId = localStorage.getItem('pembimbingan.myId');
+      if (savedId) {
+        setTrackId(savedId);
+        setSubmittedId(savedId);
+      }
+    } catch {
+      /* abaikan */
+    }
     void lecturerSessionEmail().then((em) => {
       if (alive) setLecturerEmail(em);
     });
@@ -361,7 +387,8 @@ export default function Pembimbingan() {
   const chooseTitle = (i: number) => {
     setChosen(i);
     const t = titles[i];
-    setDraft(buildSections(jenis, pkmType, locale, t, ide));
+    const sections = buildSections(jenis, pkmType, locale, t, ide);
+    setDraft(sections);
     setScopusPrompt(
       buildScopusPrompt({
         title: t,
@@ -376,6 +403,56 @@ export default function Pembimbingan() {
     setScopusText('');
     setRefs([]);
     setRefsMsg(null);
+    // Judul disepakati -> simpan draf ke server + notifikasi WA ke pembimbing.
+    if (analysis) {
+      const secText = (k: string) => sections.find((s) => s.key === k)?.text ?? '';
+      void (async () => {
+        const fieldsNow = {
+          judul: t,
+          masalah: [secText('latar'), secText('rumusan')].filter(Boolean).join('\n\n'),
+          tujuan: secText('tujuan'),
+          metode: sections
+            .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
+            .map((s) => `${s.label}: ${s.text}`)
+            .join('\n'),
+        };
+        if (submittedId) {
+          const ok = await updateSubmissionDraft(submittedId, fieldsNow);
+          if (ok) {
+            setSubmitMsg(tr.pm.flowPending);
+            void notifyTitleChosen({ id: submittedId, judul: t, ide: ide.trim().slice(0, 300), jenis });
+            return;
+          }
+        }
+        const saved = await saveSubmission({
+          jenis,
+          nama: '',
+          nim: '',
+          judul: t,
+          masalah: [secText('latar'), secText('rumusan')].filter(Boolean).join('\n\n'),
+          tujuan: secText('tujuan'),
+          metode: sections
+            .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
+            .map((s) => `${s.label}: ${s.text}`)
+            .join('\n'),
+          sumber_data: [],
+          skor: analysis.overall,
+          ringkasan: `MENUNGGU VALIDASI — ${jenis === 'pkm' ? pkmType : 'TA'} — ${analysis.areas[0]?.short ?? ''} — ${ide.trim().slice(0, 140)}`,
+          analisis: analysis,
+        });
+        if (saved.ok) {
+          setSubmittedId(saved.id);
+          setTrackId(saved.id);
+          try {
+            localStorage.setItem('pembimbingan.myId', saved.id);
+          } catch {
+            /* abaikan */
+          }
+          setSubmitMsg(tr.pm.flowPending);
+          void notifyTitleChosen({ id: saved.id, judul: t, ide: ide.trim().slice(0, 300), jenis });
+        }
+      })();
+    }
     document.getElementById('pm-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -458,17 +535,25 @@ export default function Pembimbingan() {
     if (!draft || chosen === null || !analysis) return;
     setSubmitMsg('saving');
     const secText = (k: string) => draft.find((s) => s.key === k)?.text ?? '';
-    const res = await saveSubmission({
-      jenis,
-      nama: '',
-      nim: '',
-      judul: titles[chosen],
+    const fields = {
       masalah: [secText('latar'), secText('rumusan')].filter(Boolean).join('\n\n'),
       tujuan: secText('tujuan'),
       metode: draft
         .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
         .map((s) => `${s.label}: ${s.text}`)
         .join('\n'),
+    };
+    if (submittedId) {
+      const ok = await updateSubmissionDraft(submittedId, fields);
+      setSubmitMsg(ok ? tr.pm.flowPending : `${tr.pm.saveFailed}: update`);
+      return;
+    }
+    const res = await saveSubmission({
+      jenis,
+      nama: '',
+      nim: '',
+      judul: titles[chosen],
+      ...fields,
       sumber_data: [],
       skor: analysis.overall,
       ringkasan: `MENUNGGU VALIDASI — ${jenis === 'pkm' ? pkmType : 'TA'} — ${analysis.areas[0]?.short ?? ''} — ${ide.trim().slice(0, 140)}`,
@@ -476,10 +561,99 @@ export default function Pembimbingan() {
     });
     if (res.ok) {
       setSubmittedId(res.id);
+      setTrackId(res.id);
+      try {
+        localStorage.setItem('pembimbingan.myId', res.id);
+      } catch {
+        /* abaikan */
+      }
       setSubmitMsg(tr.pm.flowPending);
+      void notifyTitleChosen({ id: res.id, judul: titles[chosen], ide: ide.trim().slice(0, 300), jenis });
     } else {
       setSubmitMsg(`${tr.pm.saveFailed}: ${res.error}`);
     }
+  };
+
+  const openLecEditor = (item: StoredSubmission) => {
+    setLecId(item.id);
+    setLecMasalah(item.masalah);
+    setLecTujuan(item.tujuan);
+    setLecMetode(item.metode);
+    setLecScopusText('');
+    setLecRefs([]);
+    setLecMsg(null);
+  };
+
+  const saveLec = async (publish: boolean) => {
+    if (!lecItem) return;
+    setLecBusy(true);
+    const ok = await saveLecturerDraft(
+      lecItem.id,
+      lecItem.ringkasan,
+      { masalah: lecMasalah, tujuan: lecTujuan, metode: lecMetode },
+      publish,
+    );
+    setLecBusy(false);
+    setLecMsg(ok ? (publish ? tr.pm.flowLecPublished : tr.pm.flowLecSaved) : tr.pm.saveFailed);
+    if (ok) void loadQueue();
+  };
+
+  const insertLecText = () => {
+    const text = lecScopusText.trim();
+    if (!text) return;
+    setLecMetode((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text));
+    setLecScopusText('');
+  };
+
+  const handleLecCsv = async (file: File | null) => {
+    if (!file) return;
+    try {
+      setLecRefs(parseScopusCsv(await file.text()));
+    } catch {
+      setLecRefs([]);
+    }
+  };
+
+  const checkTrack = async () => {
+    const id = trackId.trim();
+    if (!id) return;
+    setTrackBusy(true);
+    setTrackDraft(null);
+    setTrackMsg(null);
+    const r = await fetchSubmissionDraft(id);
+    setTrackBusy(false);
+    if (!r) {
+      setTrackMsg(tr.pm.flowTrackNotFound);
+      return;
+    }
+    if (r.draft) {
+      setTrackDraft(r.draft);
+      setTrackMsg(tr.pm.flowDraftReady);
+    } else {
+      setTrackMsg(
+        r.status === 'approved'
+          ? tr.pm.flowApproved
+          : r.status === 'rejected'
+            ? tr.pm.flowRejected
+            : tr.pm.flowTrackNotReady,
+      );
+    }
+  };
+
+  const trackContent = (d: SubmissionDraft) =>
+    `# ${d.judul}\n\n## Latar Belakang & Rumusan Masalah\n${d.masalah}\n\n## Tujuan\n${d.tujuan}\n\n## Metode & Bagian Lainnya\n${d.metode}\n`;
+
+  const downloadTrack = () => {
+    if (!trackDraft) return;
+    const blob = new Blob([trackContent(trackDraft)], { type: 'text/markdown;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = `draf-proposal-${trackId.trim().slice(0, 8)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
   };
 
   const loadQueue = async () => {
@@ -498,7 +672,13 @@ export default function Pembimbingan() {
   };
 
   const statusMessage = (s: SubmissionStatus) =>
-    s === 'approved' ? tr.pm.flowApproved : s === 'rejected' ? tr.pm.flowRejected : tr.pm.flowPending;
+    s === 'approved'
+      ? tr.pm.flowApproved
+      : s === 'rejected'
+        ? tr.pm.flowRejected
+        : s === 'draft-ready'
+          ? tr.pm.flowDraftReady
+          : tr.pm.flowPending;
 
   const decide = async (item: StoredSubmission, status: SubmissionStatus) => {
     setDecidingId(item.id);
@@ -521,9 +701,22 @@ export default function Pembimbingan() {
     setScopusText('');
     setRefs([]);
     setRefsMsg(null);
+    setTrackDraft(null);
+    setTrackMsg(null);
+    setLecId(null);
+    setLecMsg(null);
   };
 
   const areaShort = analysis?.areas[0]?.short ?? '';
+  const lecItem = queue.find((q) => q.id === lecId) ?? null;
+  const lecPrompt = lecItem
+    ? buildScopusPrompt({
+        title: lecItem.judul,
+        ide: lecItem.masalah,
+        jenisLabel: lecItem.jenis === 'pkm' ? 'PKM' : tr.pm.ta,
+        locale,
+      })
+    : '';
   const draftText = draft && chosen !== null
     ? `${titles[chosen]}\n\n${draft.map((s) => `${s.label}\n${s.text}`).join('\n\n')}`
     : '';
@@ -931,6 +1124,49 @@ export default function Pembimbingan() {
                 {submitMsg}
               </p>
             )}
+            <div className="mx-6 mb-6 rounded-2xl border border-brand/20 bg-brand/5 p-4">
+              <p className="flex items-center gap-2 text-sm font-bold text-navy">
+                <BookOpen className="h-4 w-4 text-brand" aria-hidden />
+                {tr.pm.flowTrackTitle}
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-navy-muted">{tr.pm.flowTrackHint}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <input
+                  id="pm-track-id"
+                  value={trackId}
+                  onChange={(e) => setTrackId(e.target.value)}
+                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                  className="w-72 rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-xs text-navy placeholder:text-navy-muted/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => void checkTrack()}
+                  disabled={trackBusy || !trackId.trim()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-light disabled:opacity-60"
+                >
+                  {trackBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                  {tr.pm.flowTrackButton}
+                </button>
+                {trackDraft && (
+                  <button
+                    type="button"
+                    onClick={downloadTrack}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-700"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden />
+                    {tr.pm.flowTrackDownload}
+                  </button>
+                )}
+              </div>
+              {trackMsg && (
+                <p className="mt-2 text-[11px] font-semibold text-navy" role="status">{trackMsg}</p>
+              )}
+              {trackDraft && (
+                <pre className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl bg-white p-3 text-[11px] leading-relaxed text-navy">
+                  {trackContent(trackDraft)}
+                </pre>
+              )}
+            </div>
           </div>
         )}
 
@@ -1041,17 +1277,27 @@ export default function Pembimbingan() {
                   ? 'bg-emerald-500/20 text-emerald-200'
                   : st === 'rejected'
                     ? 'bg-red-500/20 text-red-200'
-                    : 'bg-amber-500/20 text-amber-200';
+                    : st === 'draft-ready'
+                      ? 'bg-sky-500/20 text-sky-200'
+                      : 'bg-amber-500/20 text-amber-200';
               const badgeIcon =
                 st === 'approved' ? (
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                 ) : st === 'rejected' ? (
                   <XCircle className="h-3.5 w-3.5" aria-hidden />
+                ) : st === 'draft-ready' ? (
+                  <FileText className="h-3.5 w-3.5" aria-hidden />
                 ) : (
                   <Hourglass className="h-3.5 w-3.5" aria-hidden />
                 );
               const badgeLabel =
-                st === 'approved' ? tr.pm.flowStatusApproved : st === 'rejected' ? tr.pm.flowStatusRejected : tr.pm.flowStatusPending;
+                st === 'approved'
+                  ? tr.pm.flowStatusApproved
+                  : st === 'rejected'
+                    ? tr.pm.flowStatusRejected
+                    : st === 'draft-ready'
+                      ? tr.pm.flowStatusDraftReady
+                      : tr.pm.flowStatusPending;
               return (
                 <li key={item.id} className="flex flex-col gap-2.5 py-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
@@ -1092,10 +1338,169 @@ export default function Pembimbingan() {
                       </button>
                     </div>
                   )}
+                  {lecturerEmail && (
+                    <button
+                      type="button"
+                      onClick={() => openLecEditor(item)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-3.5 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                      {tr.pm.flowLecEditDraft}
+                    </button>
+                  )}
                 </li>
               );
             })}
           </ul>
+          {lecItem && lecturerEmail && (
+            <div className="mt-5 rounded-2xl border border-white/15 bg-white/5 p-4">
+              <p className="flex items-center gap-2 text-sm font-bold">
+                <BookOpen className="h-4 w-4 text-gold-soft" aria-hidden />
+                {tr.pm.flowLecEditDraft} — {lecItem.judul}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => copy(lecPrompt, 'lecPrompt')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/10"
+                >
+                  {copied === 'lecPrompt' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                  {copied === 'lecPrompt' ? tr.pm.copied : tr.pm.flowScopusCopyPrompt}
+                </button>
+                <a
+                  href={SCOPUS_AI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft"
+                >
+                  Scopus AI
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </div>
+              <textarea
+                readOnly
+                rows={4}
+                value={lecPrompt}
+                className="mt-2 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white/85 focus:outline-none"
+              />
+              <label className="mt-4 block text-[11px] font-bold uppercase tracking-wider text-white/60">
+                {SECTION_LABELS.latar?.[locale] ?? 'Latar Belakang'}
+              </label>
+              <textarea
+                rows={4}
+                value={lecMasalah}
+                onChange={(e) => setLecMasalah(e.target.value)}
+                className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+              />
+              <label className="mt-4 block text-[11px] font-bold uppercase tracking-wider text-white/60">
+                {SECTION_LABELS.tujuan?.[locale] ?? 'Tujuan'}
+              </label>
+              <textarea
+                rows={3}
+                value={lecTujuan}
+                onChange={(e) => setLecTujuan(e.target.value)}
+                className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+              />
+              <label className="mt-4 block text-[11px] font-bold uppercase tracking-wider text-white/60">
+                {SECTION_LABELS.metode?.[locale] ?? 'Metode'}
+              </label>
+              <textarea
+                rows={6}
+                value={lecMetode}
+                onChange={(e) => setLecMetode(e.target.value)}
+                className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+              />
+              <label className="mt-4 block text-[11px] font-bold uppercase tracking-wider text-white/60">
+                {tr.pm.flowScopusImportLabel}
+              </label>
+              <textarea
+                rows={4}
+                value={lecScopusText}
+                onChange={(e) => setLecScopusText(e.target.value)}
+                placeholder={tr.pm.flowScopusImportHint}
+                className="mt-1.5 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs leading-relaxed text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+              />
+              <button
+                type="button"
+                onClick={insertLecText}
+                disabled={!lecScopusText.trim()}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3.5 py-1.5 text-[11px] font-bold text-gold-soft transition hover:bg-white/10 disabled:opacity-40"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                {tr.pm.flowLecInsertToMethod}
+              </button>
+              <label className="mt-5 block text-[11px] font-bold uppercase tracking-wider text-white/60" htmlFor="pm-lec-csv">
+                {tr.pm.flowScopusCsvLabel}
+              </label>
+              <input
+                id="pm-lec-csv"
+                type="file"
+                accept=".csv,text/csv"
+                className="mt-2 block w-full text-xs text-white/80 file:mr-3 file:rounded-full file:border file:border-white/25 file:bg-white/10 file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-white"
+                onChange={(e) => void handleLecCsv(e.target.files?.[0] ?? null)}
+              />
+              {lecRefs.length > 0 && (
+                <>
+                  <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto pr-1">
+                    {lecRefs.map((r, i) => (
+                      <li key={`${r.title}-${i}`} className="rounded-xl bg-white/5 p-3">
+                        <p className="text-xs font-bold leading-snug">{r.title}</p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-white/65">
+                          {[r.authors, r.year && `(${r.year})`, r.source].filter(Boolean).join(' · ')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLecMetode((prev) => `${prev.trimEnd()} ${citeLabel(r)}`)
+                          }
+                          className="mt-2 rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-white/10"
+                        >
+                          {tr.pm.flowScopusCite}: {citeLabel(r)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLecMetode((prev) =>
+                        [prev.trim(), '', pustakaLabel, ...lecRefs.map(formatRef)]
+                          .filter(Boolean)
+                          .join('\n'),
+                      )
+                    }
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/10"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden />
+                    {tr.pm.flowScopusAddRefs}
+                  </button>
+                </>
+              )}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={lecBusy}
+                  onClick={() => void saveLec(false)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10 disabled:opacity-60"
+                >
+                  {lecBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                  {tr.pm.flowLecSaveDraft}
+                </button>
+                <button
+                  type="button"
+                  disabled={lecBusy}
+                  onClick={() => void saveLec(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy transition hover:bg-gold-soft disabled:opacity-60"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden />
+                  {tr.pm.flowLecPublish}
+                </button>
+              </div>
+              {lecMsg && (
+                <p className="mt-2 text-[11px] font-semibold text-emerald-300" role="status">{lecMsg}</p>
+              )}
+            </div>
+          )}
           {submittedId && analysis && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
               <button

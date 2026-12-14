@@ -99,21 +99,107 @@ export function onLecturerAuthChange(cb: (email: string | null) => void): () => 
   return () => unsub();
 }
 
-/** Status satu submission via Edge Function (tanpa membuka akses baca tabel). */
-export async function getSubmissionStatusById(
+export interface SubmissionDraft {
+  judul: string;
+  masalah: string;
+  tujuan: string;
+  metode: string;
+}
+
+/** Status + draf satu submission via Edge Function (tanpa membuka akses baca tabel). */
+export async function fetchSubmissionDraft(
   id: string,
-): Promise<SubmissionStatus | null> {
+): Promise<{ status: SubmissionStatus; draft: SubmissionDraft | null } | null> {
   const client = await getClient();
   if (!client) return null;
   try {
     const { data, error } = await client.functions.invoke('submission-status', {
       body: { id },
     });
-    if (error) return null;
-    const st = (data as { status?: unknown } | null)?.status;
-    return st === 'approved' || st === 'rejected' || st === 'pending' ? st : null;
+    if (error || !data) return null;
+    const d = data as { status?: unknown; draft?: Partial<SubmissionDraft> };
+    const st = d.status;
+    const status: SubmissionStatus | null =
+      st === 'approved' || st === 'rejected' || st === 'pending' || st === 'draft-ready'
+        ? st
+        : null;
+    if (!status) return null;
+    const draft =
+      d.draft && typeof d.draft === 'object'
+        ? {
+            judul: String(d.draft.judul ?? ''),
+            masalah: String(d.draft.masalah ?? ''),
+            tujuan: String(d.draft.tujuan ?? ''),
+            metode: String(d.draft.metode ?? ''),
+          }
+        : null;
+    return { status, draft };
   } catch {
     return null;
+  }
+}
+
+/** Status satu submission via Edge Function (tanpa membuka akses baca tabel). */
+export async function getSubmissionStatusById(
+  id: string,
+): Promise<SubmissionStatus | null> {
+  const r = await fetchSubmissionDraft(id);
+  return r ? r.status : null;
+}
+
+/** Perbarui draf milik mahasiswa sendiri selama masih menunggu (service role via Edge Function). */
+export async function updateSubmissionDraft(
+  id: string,
+  fields: { judul?: string; masalah: string; tujuan: string; metode: string },
+): Promise<boolean> {
+  const client = await getClient();
+  if (!client) return false;
+  try {
+    const { error } = await client.functions.invoke('submission-update', {
+      body: { id, ...fields },
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Simpan/terbitkan draf oleh dosen (authenticated). publish=true menandai DRAF:SIAP. */
+export async function saveLecturerDraft(
+  id: string,
+  currentRingkasan: string,
+  fields: { masalah: string; tujuan: string; metode: string },
+  publish: boolean,
+): Promise<boolean> {
+  const client = await authedClient();
+  if (!client) return false;
+  try {
+    const patch: Record<string, string> = { ...fields };
+    if (publish) patch.ringkasan = withStatus(currentRingkasan, 'draft-ready');
+    const { error } = await client
+      .from('proposal_submissions')
+      .update(patch)
+      .eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Notifikasi WhatsApp ke dosen pembimbing via Edge Function (best effort). */
+export async function notifyTitleChosen(payload: {
+  id: string;
+  judul: string;
+  ide: string;
+  jenis: string;
+}): Promise<boolean> {
+  const client = await getClient();
+  if (!client) return false;
+  try {
+    const { error } = await client.functions.invoke('notify-whatsapp', { body: payload });
+    return !error;
+  } catch {
+    return false;
   }
 }
 
@@ -230,24 +316,26 @@ export async function listSubmissions(): Promise<StoredSubmission[]> {
   return lokal;
 }
 
-export type SubmissionStatus = 'approved' | 'rejected' | 'pending';
+export type SubmissionStatus = 'approved' | 'rejected' | 'pending' | 'draft-ready';
 
 const STATUS_TAG: Record<SubmissionStatus, string> = {
   approved: 'VALIDASI:DISETUJUI',
   rejected: 'VALIDASI:DITOLAK',
   pending: 'MENUNGGU VALIDASI',
+  'draft-ready': 'DRAF:SIAP',
 };
 
 /** Status validasi dosen dibaca dari awalan ringkasan (kompatibel data lama). */
 export function submissionStatus(item: StoredSubmission): SubmissionStatus {
   if (item.ringkasan.startsWith('VALIDASI:DISETUJUI')) return 'approved';
   if (item.ringkasan.startsWith('VALIDASI:DITOLAK')) return 'rejected';
+  if (item.ringkasan.startsWith('DRAF:SIAP')) return 'draft-ready';
   return 'pending';
 }
 
 function withStatus(ringkasan: string, status: SubmissionStatus): string {
   const clean = ringkasan.replace(
-    /^(VALIDASI:DISETUJUI|VALIDASI:DITOLAK|MENUNGGU VALIDASI) — /,
+    /^(VALIDASI:DISETUJUI|VALIDASI:DITOLAK|MENUNGGU VALIDASI|DRAF:SIAP) — /,
     '',
   );
   return `${STATUS_TAG[status]} — ${clean}`;
