@@ -77,16 +77,31 @@ Deno.serve(async (req: Request) => {
 
   try {
     const form = new URLSearchParams();
-    form.set('target', target.replace(/[^0-9]/g, ''));
+    const digits = target.replace(/[^0-9]/g, '');
+    form.set('target', digits);
     form.set('message', message);
-    form.set('countryCode', '62');
+    // Nomor sudah berawalan kode negara 62 -> jangan kirim countryCode lagi
+    // (menghindari awalan ganda 6262...). Nomor lokal diawali 0 -> pakai 62.
+    if (!digits.startsWith('62')) form.set('countryCode', '62');
     const res = await fetch('https://api.fonnte.com/send', {
       method: 'POST',
       headers: { Authorization: token },
       body: form,
     });
-    if (!res.ok) return jsonFor(req, { error: `fonnte ${res.status}`, sent: false }, 502);
-    return jsonFor(req, { sent: true, jenis });
+    const txt = await res.text();
+    let fonnteOk = res.ok;
+    let detail = txt.slice(0, 300);
+    try {
+      const j = JSON.parse(txt) as { status?: unknown; success?: unknown; message?: unknown };
+      if (j.status === false || j.success === false) fonnteOk = false;
+      if (typeof j.message === 'string') detail = j.message;
+    } catch {
+      /* body bukan JSON — pakai cuplikan teks */
+    }
+    if (!fonnteOk) {
+      return jsonFor(req, { error: `fonnte ${res.status}: ${detail}`, sent: false }, 502);
+    }
+    return jsonFor(req, { sent: true, jenis, fonnte: detail });
   } catch (e) {
     return jsonFor(req, { error: `gagal kirim WA: ${String(e).slice(0, 160)}`, sent: false }, 502);
   }
