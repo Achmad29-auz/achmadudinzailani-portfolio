@@ -41,6 +41,11 @@ const VIDEO_META: VideoMeta[] = [
   { duration: '5:17', href: 'https://www.youtube.com/watch?v=fEsdv2CFJi0', thumb: `${import.meta.env.BASE_URL}videos/si09-thumb.jpg`, cat: 'teaching' },
   { duration: '5:20', href: 'https://www.youtube.com/watch?v=FPlnrnUV6Jo', thumb: `${import.meta.env.BASE_URL}videos/si10-thumb.jpg`, cat: 'teaching' },
   { duration: '5:28', href: 'https://www.youtube.com/watch?v=Km3Fe13_blM', thumb: `${import.meta.env.BASE_URL}videos/si11-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:30', href: 'https://www.youtube.com/watch?v=KD3chYS2bFI', thumb: `${import.meta.env.BASE_URL}videos/si12-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:18', href: 'https://www.youtube.com/watch?v=fTJu7a28WhU', thumb: `${import.meta.env.BASE_URL}videos/si13-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:14', href: 'https://www.youtube.com/watch?v=jsxiKkyZhXc', thumb: `${import.meta.env.BASE_URL}videos/si14-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:24', href: 'https://www.youtube.com/watch?v=eXkwD9pm5e8', thumb: `${import.meta.env.BASE_URL}videos/si15-thumb.jpg`, cat: 'teaching' },
+  { duration: '5:42', href: 'https://www.youtube.com/watch?v=ih0T1AOzZ08', thumb: `${import.meta.env.BASE_URL}videos/si16-thumb.jpg`, cat: 'teaching' },
   // Profil & roadmap riset
   { duration: '4:33', href: 'https://www.youtube.com/watch?v=hW6olp0uems', thumb: `${import.meta.env.BASE_URL}videos/profil-roadmap-thumb.jpg`, cat: 'research' },
   // Diseminasi publikasi RAG kampus
