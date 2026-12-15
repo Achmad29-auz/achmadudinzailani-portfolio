@@ -51,6 +51,7 @@ const VIDEO_META: VideoMeta[] = [
   // Diseminasi publikasi RAG kampus
   { duration: '4:07', href: LINKS.videoRag, thumb: 'https://i.ytimg.com/vi/qEa4Pg19rYs/maxresdefault.jpg', cat: 'publication' },
   { duration: '5:01', href: 'https://www.youtube.com/watch?v=E2vnzCkWfN8', thumb: `${import.meta.env.BASE_URL}videos/ws-vqo-thumb.jpg`, cat: 'publication' },
+  { duration: '4:35', href: 'https://www.youtube.com/watch?v=ssFUTYDbqzI', thumb: `${import.meta.env.BASE_URL}videos/anxiety-thumb.jpg`, cat: 'publication' },
   // Pemberdayaan UMKM
   { duration: '6:32', href: 'https://www.youtube.com/watch?v=QsMEf5Y9I5w', thumb: `${import.meta.env.BASE_URL}videos/umkm-ai-hemat-thumb.jpg`, cat: 'abdimas' },
   // Segera hadir
