@@ -36,7 +36,7 @@ function LanguageSelect({
 }
 
 const PRIMARY_KEYS = ['tentang', 'riset', 'roadmap', 'publikasi', 'pengajaran', 'youtube'] as const;
-const MORE_KEYS = ['pembimbingan', 'dampak', 'wef', 'agen'] as const;
+const MORE_KEYS = ['lab', 'pembimbingan', 'dampak', 'wef', 'agen'] as const;
 
 export default function Navbar() {
   const { t } = useLang();
