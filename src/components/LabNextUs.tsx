@@ -104,8 +104,8 @@ export default function LabNextUs() {
             <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-sm italic leading-relaxed text-navy-muted">{lab.mockIde}</p>
             <div className="mt-4 space-y-2.5">
               <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3">
-                <span className="text-sm font-semibold text-navy">…</span>
-                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-muted">—</span>
+                <span className="text-sm font-semibold text-navy">Asisten Akademik Berbasis Dokumen Resmi</span>
+                <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-muted">54 {t.pm.fitWord}</span>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-fuchsia-500 bg-fuchsia-50 px-4 py-3">
                 <span className="text-sm font-bold text-navy">Rancang Bangun Asisten Kampus Berbasis RAG</span>
