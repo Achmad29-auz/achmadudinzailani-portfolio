@@ -90,6 +90,9 @@ export default function YouTube() {
             <p className="text-xs font-bold tracking-widest text-ember">{t.youtube.eyebrow}</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">{t.youtube.title}</h2>
             <p className="mt-3 text-base text-navy-muted">{t.youtube.tagline}</p>
+            <p className="mt-3 max-w-2xl border-l-4 border-brand/40 bg-brand/5 px-4 py-2.5 text-xs leading-relaxed text-navy-muted">
+              {t.youtube.aiDisclosure}
+            </p>
           </div>
           <a
             href={LINKS.youtube}

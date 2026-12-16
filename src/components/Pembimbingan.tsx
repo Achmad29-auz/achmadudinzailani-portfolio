@@ -269,6 +269,8 @@ export default function Pembimbingan() {
   const [draft, setDraft] = useState<DraftSection[] | null>(null);
   const [llmBusy, setLlmBusy] = useState(false);
   const [llmStatus, setLlmStatus] = useState<'idle' | 'busy' | 'ai' | 'local'>('idle');
+  const [declText, setDeclText] = useState('');
+  const [declOwn, setDeclOwn] = useState(false);
   const [scopusPrompt, setScopusPrompt] = useState('');
   const [scopusText, setScopusText] = useState('');
   const [refs, setRefs] = useState<ScopusRef[]>([]);
@@ -533,15 +535,27 @@ export default function Pembimbingan() {
 
   const submitValidation = async () => {
     if (!draft || chosen === null || !analysis) return;
+    if (!declText.trim() || !declOwn) {
+      setSubmitMsg(tr.pm.flowDeclRequired);
+      return;
+    }
     setSubmitMsg('saving');
     const secText = (k: string) => draft.find((s) => s.key === k)?.text ?? '';
+    const declBlock =
+      `\n\nDEKLARASI PENGGUNAAN AI (Juknis AI Tel-U Bab IV.4 — Level 2 ideasi/struktur topik; penulisan Level 2–3 ditulis ulang mahasiswa):\n` +
+      `- Tools: ${llmStatus === 'ai' ? 'Panel Pembimbingan — model AI perumusan judul (edge function); mesin lokal sebagai cadangan' : 'Panel Pembimbingan — mesin lokal'}; Scopus AI oleh dosen pembimbing untuk referensi.\n` +
+      `- Prompt utama (ide saya): ${ide.trim().slice(0, 300)}\n` +
+      `- Hasil AI yang dipakai: rekomendasi judul terpilih "${titles[chosen]}" dan kerangka draf awal.\n` +
+      `- Pengembangan mandiri: ${declText.trim()}\n` +
+      `- Pernyataan: saya menulis ulang draf dengan bahasa sendiri dan memahami isinya.`;
     const fields = {
       masalah: [secText('latar'), secText('rumusan')].filter(Boolean).join('\n\n'),
       tujuan: secText('tujuan'),
-      metode: draft
-        .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
-        .map((s) => `${s.label}: ${s.text}`)
-        .join('\n'),
+      metode:
+        draft
+          .filter((s) => !['latar', 'rumusan', 'tujuan'].includes(s.key))
+          .map((s) => `${s.label}: ${s.text}`)
+          .join('\n') + declBlock,
     };
     if (submittedId) {
       const ok = await updateSubmissionDraft(submittedId, fields);
@@ -641,7 +655,7 @@ export default function Pembimbingan() {
   };
 
   const trackContent = (d: SubmissionDraft) =>
-    `# ${d.judul}\n\n## Latar Belakang & Rumusan Masalah\n${d.masalah}\n\n## Tujuan\n${d.tujuan}\n\n## Metode & Bagian Lainnya\n${d.metode}\n`;
+    `# ${d.judul}\n\n${tr.pm.flowTrackNote}\n\n## Latar Belakang & Rumusan Masalah\n${d.masalah}\n\n## Tujuan\n${d.tujuan}\n\n## Metode & Bagian Lainnya\n${d.metode}\n`;
 
   const downloadTrack = () => {
     if (!trackDraft) return;
@@ -829,6 +843,10 @@ export default function Pembimbingan() {
               placeholder={tr.pm.flowIdeaPh}
             />
             <p className="mt-2 text-[11px] leading-snug text-navy-muted">{tr.pm.flowIdeaHint}</p>
+            <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium leading-snug text-red-800" role="note">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              {tr.pm.flowDataWarning}
+            </p>
             {error && (
               <p className="mt-3 flex items-start gap-2 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-xs font-medium text-navy" role="alert">
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
@@ -847,6 +865,14 @@ export default function Pembimbingan() {
               {busy ? tr.pm.analyzing : tr.pm.flowGenTitles}
             </button>
             <p className="text-[11px] leading-snug text-navy-muted">{tr.pm.analyzeNote}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-brand/25 bg-brand/5 px-5 py-4" role="note">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
+          <div>
+            <p className="text-sm font-bold text-navy">{tr.pm.flowComplianceTitle}</p>
+            <p className="mt-1 text-xs leading-relaxed text-navy-muted">{tr.pm.flowComplianceBody}</p>
           </div>
         </div>
 
@@ -917,6 +943,7 @@ export default function Pembimbingan() {
                 );
               })}
             </div>
+            <p className="mt-3 text-[11px] italic leading-snug text-navy-muted">{tr.pm.flowScoreNote}</p>
           </div>
         )}
 
@@ -1095,6 +1122,26 @@ export default function Pembimbingan() {
                   </>
                 )}
               </div>
+            </div>
+            <div className="border-t border-gray-100 px-6 py-4">
+              <label className={labelCls} htmlFor="pm-decl">{tr.pm.flowDeclTitle}</label>
+              <textarea
+                id="pm-decl"
+                rows={3}
+                className={`${fieldCls} mt-1.5 resize-y`}
+                value={declText}
+                onChange={(e) => setDeclText(e.target.value)}
+                placeholder={tr.pm.flowDeclLabel}
+              />
+              <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs font-medium leading-relaxed text-navy">
+                <input
+                  type="checkbox"
+                  checked={declOwn}
+                  onChange={(e) => setDeclOwn(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#B6252A]"
+                />
+                {tr.pm.flowDeclOwn}
+              </label>
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 bg-surface-strong px-6 py-4">
               <button
@@ -1488,7 +1535,11 @@ export default function Pembimbingan() {
                   </button>
                 </>
               )}
-              <div className="mt-4 flex flex-wrap gap-2">
+              <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-snug text-white/70" role="note">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-soft" aria-hidden />
+                {tr.pm.flowLecPublishNote}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={lecBusy}
