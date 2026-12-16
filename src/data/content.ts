@@ -35,7 +35,6 @@ export const NAV_ITEMS = [
   { key: 'riset', label: 'Riset', href: '#riset' },
   { key: 'roadmap', label: 'Roadmap', href: '#roadmap' },
   { key: 'publikasi', label: 'Publikasi', href: '#publikasi' },
-  { key: 'lab', label: 'Lab Next-us', href: '#lab-nextus' },
   { key: 'pengajaran', label: 'Pengajaran', href: '#pengajaran' },
   { key: 'pembimbingan', label: 'Pembimbingan', href: '#pembimbingan' },
   { key: 'dampak', label: 'Dampak', href: '#dampak' },

@@ -4,7 +4,6 @@ import About from '@/components/About';
 import Stats from '@/components/Stats';
 import Research from '@/components/Research';
 import Roadmap from '@/components/Roadmap';
-import LabNextUs from '@/components/LabNextUs';
 import Publications from '@/components/Publications';
 import Teaching from '@/components/Teaching';
 import Pembimbingan from '@/components/Pembimbingan';
@@ -28,7 +27,6 @@ function App() {
         <Stats />
         <Research />
         <Roadmap />
-        <LabNextUs />
         <Publications />
         <Teaching />
         <Pembimbingan />
